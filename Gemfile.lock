@@ -381,7 +381,7 @@ GEM
       railties (>= 7.0, < 9.0)
       ruby_wasm (>= 2.6, < 3.0)
     websocket (1.2.11)
-    websocket-driver (0.9.0)
+    websocket-driver (0.9.1)
       base64
       websocket-extensions (>= 0.2.0)
     websocket-extensions (0.3.0)
