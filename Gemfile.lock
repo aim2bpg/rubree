@@ -154,7 +154,7 @@ GEM
       net-smtp
     marcel (1.2.1)
     matrix (0.4.3)
-    mime-types (3.7.0)
+    mime-types (3.7.1)
       logger
       mime-types-data (~> 3.2025, >= 3.2025.0507)
     mime-types-data (3.2026.1129)
