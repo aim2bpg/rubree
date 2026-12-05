@@ -3,7 +3,9 @@
 
 name: Dependabot auto-merge
 
-on: pull_request_target
+# pull_request_target is blocked by default on public repositories. Runs triggered
+# by Dependabot read Dependabot secrets, so PAT must be registered there too.
+on: pull_request
 
 permissions:
   contents: write
