@@ -2,7 +2,7 @@
   "name": "app",
   "private": true,
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@playwright/mcp": "^0.0.86",
     "esbuild": "^0.28.2",
     "playwright": "1.64.0"
@@ -20,7 +20,7 @@
     "@hotwired/stimulus": "^3.2.2",
     "@hotwired/turbo-rails": "^8.0.22",
     "@tailwindcss/cli": "^4.3.5",
-    "alpinejs": "^3.17.5",
+    "alpinejs": "^3.17.6",
     "tailwindcss": "^4.1.10"
   },
   "resolutions": {
