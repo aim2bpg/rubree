@@ -10,12 +10,11 @@
           <%= t("regular_expressions.form.your_regular_expression", default: "Your regular expression:") %>
         </label>
         <div class="flex items-center space-x-2 text-xs text-white">
-          <%= render "regular_expressions/redos_check" %>
-          <span class="text-gray-400"><%= t("regular_expressions.form.options", default: "Options:") %></span>
+          <span class="text-gray-400 whitespace-nowrap"><%= t("regular_expressions.form.options", default: "Options:") %></span>
           <%= f.text_field :options,
                 id: "regular_expression_options",
                 data: { regexp_examples_target: "options" },
-                class: "w-40 px-1 py-0.5 font-mono bg-gray-900 border border-gray-700 rounded text-white text-xs focus:ring-2 focus:ring-blue-500 text-left",
+                class: "w-40 min-w-0 px-1 py-0.5 font-mono bg-gray-900 border border-gray-700 rounded text-white text-xs focus:ring-2 focus:ring-blue-500 text-left",
                 placeholder: "imx",
                 autocomplete: "off" %>
         </div>
@@ -33,11 +32,11 @@
           <%= t("regular_expressions.form.your_test_string", default: "Your test string:") %>
         </label>
         <div class="flex items-center space-x-2 text-xs text-white">
-          <span class="text-gray-400"><%= t("regular_expressions.form.substitution", default: "Substitution:") %></span>
+          <span class="text-gray-400 whitespace-nowrap"><%= t("regular_expressions.form.substitution", default: "Substitution:") %></span>
           <%= f.text_field :substitution_string,
                   id: "regular_expression_substitution",
                   data: { regexp_examples_target: "substitution" },
-                  class: "w-40 px-1 py-0.5 font-mono bg-gray-900 border border-gray-700 rounded text-white text-xs focus:ring-2 focus:ring-blue-500 text-left resize-y",
+                  class: "w-40 min-w-0 px-1 py-0.5 font-mono bg-gray-900 border border-gray-700 rounded text-white text-xs focus:ring-2 focus:ring-blue-500 text-left resize-y",
                   placeholder: "\\1, \\2",
                   autocomplete: "off" %>
         </div>
