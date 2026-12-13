@@ -602,6 +602,23 @@ RSpec.describe "RegularExpressionFlow" do
     end
   end
 
+  describe "ReDoS check hand-off" do
+    before do
+      visit root_path
+      page.execute_script("navigator.clipboard.writeText = (text) => { window.copied = text; return Promise.resolve(); };")
+    end
+
+    it "copies the pattern as a literal with its options and says to choose Ruby" do
+      fill_in 'regular_expression_expression', with: '/users/\\d+'
+      fill_in 'regular_expression_options', with: 'mix'
+      find('[data-action="click->recheck#openPlayground"]').click
+
+      expect(page).to have_css('#recheck-modal', text: 'Dialect')
+      expect(page).to have_css('#recheck-modal', text: 'Ruby')
+      expect(page.evaluate_script('window.copied')).to eq('//users/\\d+/imx')
+    end
+  end
+
   describe "Switching the language" do
     def switch_language
       find('[data-test="locale-toggle"]').click

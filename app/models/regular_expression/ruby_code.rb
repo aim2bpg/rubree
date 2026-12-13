@@ -18,12 +18,14 @@ class RegularExpression
       # Always include match and captures section
       if regular_expression.names.any?
         named_captures = regular_expression.names.map do |name|
-          "    puts \"    #{name}: \#{match[:#{name}]}\""
+          # A name such as a-b is valid in a regexp but not as a bare symbol,
+          # and must not end or interpolate the string that prints it.
+          "    puts \"    #{name.inspect[1...-1]}: \#{match[#{name.to_sym.inspect}]}\""
         end.join("\n")
 
         code_parts << <<~RUBY.chomp
           # Ruby code for testing the regex
-          pattern = #{regular_expression.inspect}
+          pattern = #{pattern_literal}
           test_string = #{test_string.inspect}
 
           puts "Pattern: \#{pattern.inspect}"
@@ -45,7 +47,7 @@ class RegularExpression
       else
         code_parts << <<~RUBY.chomp
           # Ruby code for testing the regex
-          pattern = #{regular_expression.inspect}
+          pattern = #{pattern_literal}
           test_string = #{test_string.inspect}
 
           puts "Pattern: \#{pattern.inspect}"
@@ -80,6 +82,16 @@ class RegularExpression
       code_parts.join("\n\n")
     rescue => e
       "# Error generating Ruby code: #{e.message}"
+    end
+
+    private
+
+    # A literal in source code would interpolate #{, #$ and #@, which
+    # Regexp#inspect does not escape. A quoted string does.
+    def pattern_literal
+      return regular_expression.inspect unless regular_expression.source.match?(/#[{$@]/)
+
+      "Regexp.new(#{regular_expression.source.inspect}, #{regular_expression.options})"
     end
   end
 end

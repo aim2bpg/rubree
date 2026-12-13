@@ -691,7 +691,7 @@ ja:
           9:
             pattern: \B
             test: word word-word word_word
-            result: no-match
+            result: match
             options: ""
             substitution: ""
             description: \B — 非単語境界の例。
@@ -1347,7 +1347,7 @@ ja:
             description: start\Kend — 'start' を破棄した後に 'end' にマッチする。
           5:
             pattern: one\Ktwo
-            test: one two
+            test: onetwo
             result: match
             options: ""
             substitution: ""
@@ -1535,7 +1535,7 @@ ja:
           3:
             pattern: a{2}
             test: aaaabc123!
-            result: no-match
+            result: match
             options: ""
             substitution: ""
             description: a{2} — ちょうど 2 回の 'a' にマッチする。
@@ -1583,7 +1583,7 @@ ja:
             description: (abc){2,3} — 2〜3 回の 'abc' にマッチする。
       quantifiers-reluctant-lazy:
         short: 遅延（レイジー）量指定子 Reluctant (Lazy) Quantifiers
-        description: 可能な限り少なくマッチする。一部は描画未サポート。
+        description: 可能な限り少なくマッチする。
         examples:
           0:
             pattern: a*?
@@ -1609,10 +1609,10 @@ ja:
           3:
             pattern: a{2}?
             test: aaaabc123!
-            result: no-match
+            result: match
             options: ""
             substitution: ""
-            description: a{2}? — 2 回の 'a' にマッチする (描画未サポート)。
+            description: a{2}? — 'aa' か空文字にマッチする（Ruby では最小量指定子ではない）。
           4:
             pattern: "(abc)*?"
             test: abc123!
@@ -1640,14 +1640,14 @@ ja:
             result: match
             options: ""
             substitution: ""
-            description: (abc){2}? — 2 回の 'abc' にマッチする (描画未サポート)。
+            description: (abc){2}? — 'abcabc' か空文字にマッチする（Ruby では最小量指定子ではない）。
           8:
             pattern: "(abc){2,3}?"
             test: abcabcabc123!
             result: match
             options: ""
             substitution: ""
-            description: (abc){2,3}? — 2〜3 回の 'abc' にマッチする（描画未サポート）。
+            description: (abc){2,3}? — 'abc' の 2〜3 回の繰り返しにマッチし、2 回を優先する。
       quantifiers-possessive:
         short: 所有的量指定子 Possessive Quantifiers
         description: バックトラックを行わずにマッチする。
@@ -1706,12 +1706,12 @@ ja:
             substitution: ""
             description: \d — 数字にマッチする。
           1:
-            pattern: \d
+            pattern: \A\d
             test: abc123
             result: no-match
             options: ""
             substitution: ""
-            description: \d — 数字が先頭にない場合はマッチしない。
+            description: \A\d — 数字が先頭にない場合はマッチしない。
           2:
             pattern: \w
             test: abc123
