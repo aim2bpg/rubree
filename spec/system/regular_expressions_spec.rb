@@ -568,6 +568,14 @@ RSpec.describe "RegularExpressionFlow" do
   describe "Match groups and substitution" do
     before { visit root_path }
 
+    it "shows both groups when a name is used twice" do
+      fill_in "regular_expression_test_string", with: "xy"
+      fill_in "regular_expression_expression", with: "(?<a>x)(?<a>y)"
+
+      expect(page).to have_css('tr', text: /a\s*x/)
+      expect(page).to have_css('tr', text: /a\s*y/)
+    end
+
     it "numbers every match and tells nil apart from an empty string" do
       fill_in 'regular_expression_expression', with: '(?<n>\\d)?(?<e>)x'
       fill_in 'regular_expression_test_string', with: 'x 1x'

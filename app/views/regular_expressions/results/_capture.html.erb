@@ -12,7 +12,7 @@
         <% end %>
         <table class="text-sm text-white table-auto border-separate">
           <tbody>
-            <% (named ? groups.to_a : groups.map.with_index(1) { |value, number| ["#{number}.", value] }).each do |name, value| %>
+            <% (named ? groups : groups.map.with_index(1) { |value, number| ["#{number}.", value] }).each do |name, value| %>
               <tr>
                 <td class="align-top pr-0 whitespace-nowrap">
                   <span class="<%= named ? "bg-yellow-200 text-gray-800 px-1" : "text-white" %>"><%= name %></span>
