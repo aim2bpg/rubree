@@ -14,14 +14,14 @@ RSpec.describe RegularExpression::Substitution do
       expect(sub.errors).to be_empty
     end
 
-    it 'returns original string when invalid backreference used' do
+    it 'replaces a reference to a missing group with an empty string, like gsub' do
       sub = described_class.new(
         regular_expression: '(foo)',
         test_string: 'foo',
         substitution_string: '\\2!'
       )
 
-      expect(sub.result).to eq('foo')
+      expect(sub.result).to include('>!</mark>')
     end
 
     it 'supports named captures in substitution and escapes content' do
@@ -114,8 +114,8 @@ RSpec.describe RegularExpression::Substitution do
       let(:test_string) { 'hello' }
       let(:substitution_string) { '\\9' }
 
-      it 'returns original string' do
-        expect(substitution_result).to eq('hello')
+      it 'replaces the match with an empty string, like gsub' do
+        expect(substitution_result).to include('></mark>')
       end
     end
   end
@@ -194,15 +194,41 @@ RSpec.describe RegularExpression::Substitution do
       expect(result).not_to include('<b>')
     end
 
-    it 'escapes HTML in test string on early return due to invalid backreference' do
+    it 'escapes HTML around a reference to a missing group' do
       result = result_for(pattern: '(foo)', test_string: '<b>foo</b>', substitution: '\\2!')
-      expect(result).to include('&lt;b&gt;foo&lt;/b&gt;')
+      expect(result).to include('&lt;b&gt;', '&lt;/b&gt;')
       expect(result).not_to include('<b>')
     end
 
     it 'marks result as html_safe' do
       result = result_for(pattern: 'foo', test_string: 'foo bar', substitution: 'baz')
       expect(result).to be_html_safe
+    end
+  end
+
+  describe 'compatibility with String#gsub' do
+    templates = ['\\0', '\\1', '\\2', '\\&\\&', '\\`', "\\'", '\\+', '[\\9]', 'x\\', '\\\\', '\\q', '\\k', ' ', "\n", '$1']
+
+    ['(o)', '(?<a>o)', 'o', '(x)?o', '(?=b)'].product(templates).each do |pattern, template|
+      it "matches gsub for #{pattern} with #{template.inspect}" do
+        test_string = 'foo bar'
+        sub = described_class.new(regular_expression: pattern, test_string: test_string, substitution_string: template)
+
+        expect(CGI.unescapeHTML(sub.result.gsub(/<\/?mark[^>]*>/, ''))).to eq(test_string.gsub(Regexp.new(pattern), template))
+      end
+    end
+
+    it "reports Ruby's error for an undefined group name" do
+      sub = described_class.new(regular_expression: '(?<a>o)', test_string: 'foo', substitution_string: '\\k<b>')
+
+      expect(sub.result).to be_nil
+      expect(sub.error_message).to eq('undefined group name reference: b')
+    end
+
+    it 'keeps private-use characters that appear in the input' do
+      sub = described_class.new(regular_expression: 'o', test_string: "\u{F0000}o\u{F0001}", substitution_string: "\u{F0002}")
+
+      expect(sub.result.gsub(/<\/?mark[^>]*>/, '')).to eq("\u{F0000}\u{F0002}\u{F0001}")
     end
   end
 

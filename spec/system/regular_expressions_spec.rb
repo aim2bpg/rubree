@@ -296,13 +296,13 @@ RSpec.describe "RegularExpressionFlow" do
       expect(page).to have_css 'code.text-white', text: 'b'
     end
 
-    it "hides nil captures (optional group that did not participate)" do
-      # (a)? does not participate → nil capture → must be hidden
+    it "shows nil captures (optional group that did not participate)" do
+      # (a)? does not participate → nil capture → shown as nil, as MatchData does
       fill_in "regular_expression[regular_expression]", with: '(a)?(b)'
       fill_in "regular_expression[test_string]", with: 'b'
 
-      expect(page).to have_css 'span.text-white', text: '2.'
-      expect(page).to have_no_css 'span.text-white', text: '1.'
+      expect(page).to have_css 'tr', text: /1\.\s*nil/
+      expect(page).to have_css 'tr', text: /2\.\s*b/
     end
 
     it 'correctly matches and highlights captures for non-ASCII (multibyte) named capture groups' do
@@ -560,6 +560,43 @@ RSpec.describe "RegularExpressionFlow" do
           expect(page).to have_css "code", text: code
         end
       end
+    end
+  end
+
+  describe "Match groups and substitution" do
+    before { visit root_path }
+
+    it "numbers every match and tells nil apart from an empty string" do
+      fill_in 'regular_expression_expression', with: '(?<n>\\d)?(?<e>)x'
+      fill_in 'regular_expression_test_string', with: 'x 1x'
+
+      expect(page).to have_css('td', text: '""', count: 2)
+      expect(page).to have_css('td', text: 'nil', count: 1)
+      expect(page).to have_text('Match 2')
+    end
+
+    it "shows the groups even when every one of them is nil" do
+      fill_in 'regular_expression_expression', with: '(x)?'
+      fill_in 'regular_expression_test_string', with: 'ab'
+
+      expect(page).to have_text('Match 3')
+      expect(page).to have_css('td', text: 'nil', count: 3)
+    end
+
+    it "applies a replacement that consists of spaces only" do
+      fill_in 'regular_expression_expression', with: 'o'
+      fill_in 'regular_expression_test_string', with: 'foo'
+      fill_in 'regular_expression_substitution', with: ' '
+
+      expect(page).to have_css('mark.bg-green-300', count: 2)
+    end
+
+    it "shows Ruby's error for an undefined group name" do
+      fill_in 'regular_expression_expression', with: 'o'
+      fill_in 'regular_expression_test_string', with: 'foo'
+      fill_in 'regular_expression_substitution', with: '\\k<b>'
+
+      expect(page).to have_text('undefined group name reference: b')
     end
   end
 

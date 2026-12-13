@@ -120,6 +120,20 @@ RSpec.describe RegularExpression do
     end
   end
 
+  describe 'groups that did not take part in a match' do
+    def expression(pattern, test_string)
+      described_class.new(regular_expression: pattern, test_string: test_string)
+    end
+
+    it 'keeps them as nil, one entry per match' do
+      expect(expression('(a)|(b)', 'ab').capture_groups).to eq([['a', nil], [nil, 'b']])
+    end
+
+    it 'keeps matches in which every group is empty' do
+      expect(expression('(?<n>\\d)?x', 'x 1x').named_capture_groups).to eq([{ 'n' => nil }, { 'n' => '1' }])
+    end
+  end
+
   describe '#capture_groups' do
     context 'when captures are present' do
       let(:regex) { described_class.new(regular_expression: '(hello)', test_string: 'hello world hello') }
@@ -227,9 +241,9 @@ RSpec.describe RegularExpression do
     context 'with invalid backreference in substitution' do
       let(:regex) { described_class.new(regular_expression: '(hello)', test_string: 'hello world', substitution_string: '\\9') }
 
-      it 'returns original test string' do
+      it 'replaces the match with an empty string, like gsub' do
         result = regex.substitute
-        expect(result).to eq('hello world')
+        expect(result.gsub(/<\/?mark[^>]*>/, '')).to eq(' world')
       end
     end
 

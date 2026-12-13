@@ -14,7 +14,8 @@ class RegularExpressionsController < ApplicationController
       @svg_output = @regular_expression.diagram_svg
       @diagram_error_message = @regular_expression.diagram_error_message
 
-      if params[:regular_expression][:substitution_string].present?
+      # Spaces are a valid replacement, so only an empty field means "none".
+      unless params[:regular_expression][:substitution_string].to_s.empty?
         @regular_expression.substitute
       end
 

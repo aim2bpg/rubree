@@ -1,66 +1,37 @@
-<% max_label_length = regular_expression.named_capture_groups.flat_map(&:keys).map(&:length).max || 0 %>
+<% named = regular_expression.named_groups? %>
+<% matches = named ? regular_expression.named_capture_groups : regular_expression.capture_groups %>
 
 <div class="mb-2">
   <label class="block text-sm font-bold mb-2 text-white"><%= t("regular_expressions.results.match_groups", default: "Match groups:") %></label>
   <div class="bg-gray-900 border border-gray-700 p-4 space-y-6 text-left">
 
-    <% begin %>
-      <% regex = Regexp.new(regular_expression.regular_expression) %>
-      <% has_named = regex.names.any? %>
-    <% rescue RegexpError %>
-      <% has_named = false %>
-    <% end %>
-
-    <% if has_named %>
-      <% regular_expression.named_capture_groups.each_with_index do |named_set, idx| %>
-        <% next if named_set.blank? %>
-        <div>
-          <% if regular_expression.named_capture_groups.size > 1 %>
-            <label class="text-xs font-semibold mb-2 text-yellow-400"><%= t("regular_expressions.results.match_number", number: idx + 1, default: "Match #{idx + 1}") %></label>
-          <% end %>
-          <table class="text-sm text-white table-auto border-separate">
-            <tbody>
-              <% named_set.each do |name, val| %>
-                <tr>
-                  <td class="align-top pr-0 whitespace-nowrap">
-                    <span class="bg-yellow-200 text-gray-800 px-1"><%= h(name) %></span>
-                  </td>
-                  <td class="w-[0.5ch]"></td>
-                  <td class="align-top break-all">
-                    <code class="text-white"><%= h(val) %></code>
-                  </td>
-                </tr>
-              <% end %>
-            </tbody>
-          </table>
-        </div>
-      <% end %>
-
-    <% else %>
-      <% regular_expression.capture_groups.each_with_index do |capture_set, idx| %>
-        <% next if capture_set.blank? || capture_set.all?(&:nil?) %>
-        <div>
-          <% if regular_expression.capture_groups.size > 1 %>
-            <label class="text-xs font-semibold mb-2 text-blue-300"><%= t("regular_expressions.results.match_number", number: idx + 1, default: "Match #{idx + 1}") %></label>
-          <% end %>
-          <table class="text-sm text-white table-auto border-separate">
-            <tbody>
-              <% capture_set.each_with_index do |cap, i| %>
-                <% next if cap.nil? %>
-                <tr>
-                  <td class="align-top pr-0 whitespace-nowrap">
-                    <span class="text-white"><%= "#{i + 1}." %></span>
-                  </td>
-                  <td class="w-[0.5ch]"></td>
-                  <td class="align-top break-all">
-                    <code class="text-white"><%= h(cap) %></code>
-                  </td>
-                </tr>
-              <% end %>
-            </tbody>
-          </table>
-        </div>
-      <% end %>
+    <% matches.each_with_index do |groups, idx| %>
+      <div>
+        <% if matches.size > 1 %>
+          <label class="text-xs font-semibold mb-2 <%= named ? "text-yellow-400" : "text-blue-300" %>"><%= t("regular_expressions.results.match_number", number: idx + 1, default: "Match #{idx + 1}") %></label>
+        <% end %>
+        <table class="text-sm text-white table-auto border-separate">
+          <tbody>
+            <% (named ? groups.to_a : groups.map.with_index(1) { |value, number| ["#{number}.", value] }).each do |name, value| %>
+              <tr>
+                <td class="align-top pr-0 whitespace-nowrap">
+                  <span class="<%= named ? "bg-yellow-200 text-gray-800 px-1" : "text-white" %>"><%= name %></span>
+                </td>
+                <td class="w-[0.5ch]"></td>
+                <td class="align-top break-all">
+                  <% if value.nil? %>
+                    <span class="italic text-gray-500">nil</span>
+                  <% elsif value.empty? %>
+                    <code class="text-gray-400">""</code>
+                  <% else %>
+                    <code class="text-white"><%= value %></code>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
     <% end %>
 
   </div>
