@@ -118,6 +118,11 @@ class RegularExpression
       when Regexp::Expression::Alternative, Regexp::Expression::Alternation
         RailroadDiagrams::Choice.new(0, *ast.expressions.map { |e| ast_to_railroad(e) })
 
+      # a{2}? and a{2}+ are parsed as an unwritten group around a{2}, which
+      # carries the outer quantifier. Draw no box for it.
+      when ->(node) { node.is_a?(Regexp::Expression::Group::Passive) && node.implicit? }
+        wrap_with_quantifier(ast_to_railroad_sequence(ast.expressions), ast.quantifier)
+
       when *LABEL_MAP.keys
         group_content = ast_to_railroad_sequence(ast.expressions)
         wrap_with_quantifier(RailroadDiagrams::Group.new(group_content, label: LABEL_MAP[ast.class]), ast.quantifier)
@@ -425,6 +430,8 @@ class RegularExpression
       else " (greedy)"
       end
 
+      lazy_suffix = suffix == "?" ? comment_suffix : ""
+
       case quant_core
       when "*"
         RailroadDiagrams::ZeroOrMore.new(base, RailroadDiagrams::Comment.new("0 time or more" + comment_suffix))
@@ -435,29 +442,29 @@ class RegularExpression
         RailroadDiagrams::Optional.new(base)
       when /\A\{(\d+)\}\z/
         n = $1.to_i
-        RailroadDiagrams::OneOrMore.new(base, RailroadDiagrams::Comment.new("#{n} time(s)"))
+        RailroadDiagrams::OneOrMore.new(base, RailroadDiagrams::Comment.new("#{n} time(s)#{lazy_suffix}"))
       when /\A\{(\d+),(\d+)\}\z/
         min = $1.to_i
         max = $2.to_i
         if min == max
-          RailroadDiagrams::OneOrMore.new(base, RailroadDiagrams::Comment.new("#{min} time(s)"))
+          RailroadDiagrams::OneOrMore.new(base, RailroadDiagrams::Comment.new("#{min} time(s)#{lazy_suffix}"))
         else
           if min == 0
-            RailroadDiagrams::ZeroOrMore.new(base, RailroadDiagrams::Comment.new("#{min}-#{max} time(s)"))
+            RailroadDiagrams::ZeroOrMore.new(base, RailroadDiagrams::Comment.new("#{min}-#{max} time(s)#{lazy_suffix}"))
           else
-            RailroadDiagrams::OneOrMore.new(base, RailroadDiagrams::Comment.new("#{min}-#{max} time(s)"))
+            RailroadDiagrams::OneOrMore.new(base, RailroadDiagrams::Comment.new("#{min}-#{max} time(s)#{lazy_suffix}"))
           end
         end
       when /\A\{(\d+),\}\z/
         min = $1.to_i
         if min == 0
-          RailroadDiagrams::ZeroOrMore.new(base, RailroadDiagrams::Comment.new("0 time or more"))
+          RailroadDiagrams::ZeroOrMore.new(base, RailroadDiagrams::Comment.new("0 time or more#{lazy_suffix}"))
         else
-          RailroadDiagrams::OneOrMore.new(base, RailroadDiagrams::Comment.new("#{min} time(s) or more"))
+          RailroadDiagrams::OneOrMore.new(base, RailroadDiagrams::Comment.new("#{min} time(s) or more#{lazy_suffix}"))
         end
       when /\A\{,\d+\}\z/
         max = $&.match(/\d+/)[0].to_i rescue 0
-        RailroadDiagrams::ZeroOrMore.new(base, RailroadDiagrams::Comment.new("0 - #{max} time(s)"))
+        RailroadDiagrams::ZeroOrMore.new(base, RailroadDiagrams::Comment.new("0 - #{max} time(s)#{lazy_suffix}"))
       else
         RailroadDiagrams::Group.new(base, label: "quantifier: #{quant_text}")
       end

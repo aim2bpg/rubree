@@ -39,6 +39,28 @@ RSpec.describe RegularExpression::RailroadDiagram do
         expect(svg).to include('1 time or more (lazy)')
       end
 
+      # In Ruby only {n,m}? and {n,}? are lazy. {n}? makes a repetition optional,
+      # and a + after a range repeats it again instead of being possessive.
+      {
+        'a{1,3}?' => ['1-3 time(s) (lazy)'],
+        'a{2,}?' => ['2 time(s) or more (lazy)'],
+        'a{,3}?' => ['0 - 3 time(s) (lazy)'],
+        'a{0,3}?' => ['0-3 time(s) (lazy)'],
+        'a{2}?' => ['2 time(s)'],
+        '(abc){2}?' => ['2 time(s)'],
+        'a{2}+' => ['2 time(s)', '1 time or more (greedy)'],
+        'a{1,3}+' => ['1-3 time(s)', '1 time or more (greedy)']
+      }.each do |pattern, labels|
+        it "draws #{pattern}" do
+          diagram = described_class.new(regular_expression: pattern)
+          svg = diagram.generate
+
+          expect(diagram.error_message).to be_nil
+          expect(svg).to include(*labels)
+          expect(svg).not_to include('non-capturing group', 'possessive')
+        end
+      end
+
       it 'generates valid SVG for single occurrence quantifier (a{1})' do
         svg = described_class.new(regular_expression: 'a{1}').generate
         expect(svg).to include('<svg')
