@@ -3,7 +3,10 @@ class RegularExpression
     include ActiveModel::Model
 
     attr_accessor :regular_expression, :test_string, :substitution_string
-    attr_reader :substitution_result
+    attr_reader :substitution_result, :error_message
+
+    # Private-use planes, searched for characters that neither input contains.
+    MARKER_CANDIDATES = (0xF0000..0xFFFFD)
 
     validates :regular_expression, presence: true
     validates :test_string, presence: true
@@ -32,85 +35,49 @@ class RegularExpression
 
     private
 
+    # String#gsub expands the template itself, so every notation behaves as in
+    # Ruby. Markers around the template show where each replacement landed.
     def run_substitution
-      refs = parse_refs(substitution_string)
+      opening, closing = unused_markers
+      marked = test_string.gsub(@regexp, "#{opening}#{substitution_string}#{closing}")
 
-      if refs[:numbered].any?
-        test_string.match(@regexp)
-        valid_groups = Regexp.last_match&.captures&.size.to_i
-        if refs[:numbered].max > valid_groups
-          @substitution_result = ERB::Util.h(test_string)
-          return
-        end
+      if test_string.gsub(@regexp, substitution_string) == test_string
+        @substitution_result = ERB::Util.h(test_string)
+        return
       end
 
-      result = "".html_safe
-      last_pos = 0
-      changed = false
-
-      test_string.scan(@regexp) do
-        match_data = Regexp.last_match
-        match_start = match_data.begin(0)
-        match_end   = match_data.end(0)
-
-        result << ERB::Util.h(test_string[last_pos...match_start])
-
-        replaced_text = expand_substitution(substitution_string, match_data)
-
-        changed = true if replaced_text != match_data[0]
-        content = replaced_text.empty? ? "" : ERB::Util.h(replaced_text)
-        result << %(<mark class="bg-green-300 p-0.5 rounded-xs text-green-900">#{content}</mark>).html_safe
-
-        last_pos = match_end
-      end
-
-      result << ERB::Util.h(test_string[last_pos..])
-
-      @substitution_result = changed ? result : ERB::Util.h(test_string)
+      @substitution_result = highlight(marked, opening, closing)
+    rescue IndexError => e
+      # e.g. \k<name> for a name the pattern does not define
+      @error_message = e.message
     end
 
-    # Processes the substitution template left-to-right, matching Ruby's gsub
-    # string-replacement semantics:
-    #   \\       → literal backslash
-    #   \0..\9   → numbered capture group (match_data[n])
-    #   \k<name> → named capture group
-    #   \x       → unknown escape, preserved as \x
-    def expand_substitution(template, match_data)
-      result = +""
-      i = 0
-      while i < template.length
-        if template[i] == "\\"
-          break if i + 1 >= template.length
+    def unused_markers
+      MARKER_CANDIDATES.lazy
+        .map { |codepoint| codepoint.chr(Encoding::UTF_8) }
+        .reject { |char| test_string.include?(char) || substitution_string.include?(char) }
+        .first(2)
+    end
 
-          nxt = template[i + 1]
-          case nxt
-          when "\\"
-            result << "\\"
-            i += 2
-          when /[0-9]/
-            result << (match_data[nxt.to_i] || "")
-            i += 2
-          else
-            tail = template[(i + 1)..]
-            if tail =~ /\Ak<([^>]+)>/
-              result << (match_data.named_captures[Regexp.last_match(1)] || "")
-              i += 1 + Regexp.last_match(0).length
-            else
-              result << "\\" << nxt
-              i += 2
-            end
-          end
+    def highlight(marked, opening, closing)
+      inside = false
+
+      marked.split(/(#{opening}|#{closing})/).each_with_object("".html_safe) do |part, html|
+        case part
+        when opening
+          inside = true
+          html << %(<mark class="bg-green-300 p-0.5 rounded-xs text-green-900">).html_safe
+        when closing
+          inside = false
+          html << "</mark>".html_safe
         else
-          result << template[i]
-          i += 1
+          html << ERB::Util.h(part)
         end
       end
-      result
     end
 
-    # Parses capture group references from the template using the same
-    # left-to-right logic as expand_substitution, so that \\ does not
-    # cause the following digit to be misidentified as a reference.
+    # Parses capture group references from the template left to right, so that
+    # \\ does not cause the following digit to be misidentified as a reference.
     def parse_refs(template)
       numbered = []
       named    = []

@@ -1,7 +1,9 @@
 <div class="mb-2 text-left">
   <label class="block text-sm font-bold mb-2 text-white"><%= t("regular_expressions.results.substitution.label", default: "Substitution result:") %></label>
 
-  <% if regular_expression.substitution_result.present? %>
+  <% if regular_expression.substitution_error %>
+    <div class="bg-red-100 border-4 border-double border-red-600 text-red-800 p-4 rounded-md font-semibold whitespace-pre-wrap"><%= regular_expression.substitution_error %></div>
+  <% elsif !regular_expression.substitution_result.nil? %>
     <template x-if="!showInvisibles">
       <div
         :class="wrap

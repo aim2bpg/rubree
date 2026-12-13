@@ -10,7 +10,7 @@ class RegularExpression
 
   attr_reader :match_data, :elapsed_time_ms, :average_elapsed_time_ms,
               :match_success, :diagram_error_message,
-              :substitution_result
+              :substitution_result, :substitution_error
 
   def unready?
     regular_expression.nil? || regular_expression.empty? ||
@@ -39,30 +39,22 @@ class RegularExpression
     end
   end
 
+  def named_groups?
+    !unready? && !regexp.nil? && regexp.names.any?
+  end
+
+  # One entry per match, so that the position is the match number. A group that
+  # did not take part in a match stays as nil.
   def named_capture_groups
-    return [] if unready? || regexp.nil? || regexp.named_captures.empty?
+    return [] unless named_groups?
 
-    results = []
-    decoded_test_string.to_enum(:scan, regexp).each do
-      match = Regexp.last_match
-      captures_hash = match.named_captures.reject { |_, v| v.nil? }
-      results << captures_hash unless captures_hash.empty?
-    end
-
-    results
+    scan_matches.map(&:named_captures)
   end
 
   def capture_groups
     return [] if unready? || regexp.nil?
 
-    results = []
-    decoded_test_string.to_enum(:scan, regexp).each do
-      match = Regexp.last_match
-      next if match.captures.empty?
-      results << match.captures
-    end
-
-    results
+    scan_matches.map(&:captures).reject(&:empty?)
   end
 
   def display_captures
@@ -107,6 +99,7 @@ class RegularExpression
     return nil if unready? || regexp.nil? || substitution_string.nil?
 
     substitution = RegularExpression::Substitution.new(regular_expression: regexp, test_string: decoded_test_string, substitution_string:)
+    @substitution_error = substitution.error_message
     @substitution_result = substitution.result
   end
 
@@ -118,6 +111,10 @@ class RegularExpression
   end
 
   private
+
+  def scan_matches
+    decoded_test_string.to_enum(:scan, regexp).map { Regexp.last_match }
+  end
 
   def regexp
     return @regexp if defined?(@regexp)

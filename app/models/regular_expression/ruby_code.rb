@@ -69,7 +69,7 @@ class RegularExpression
       end
 
       # Add substitution section if substitution_string is present
-      if substitution_string&.present?
+      unless substitution_string.to_s.empty?
         code_parts << <<~RUBY.chomp
           # With substitution
           result = test_string.gsub(pattern, #{substitution_string.inspect})
