@@ -1,10 +1,11 @@
 name: CI
 
 on:
+  # No paths-ignore here: the jobs below are required status checks on main, so
+  # a PR that skips them (e.g. Markdown only) can never be merged.
   pull_request:
     branches: [main]
-    paths-ignore:
-      - "**/*.md"
+  # Markdown-only merges skip CI, and with it the deploy that follows CI.
   push:
     branches: [main]
     paths-ignore:

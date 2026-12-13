@@ -18,7 +18,8 @@ Claude Code itself is opt-in via a `.install-claude-code` marker file (gitignore
 
 ## 2. CI — `.github/workflows/ci.yml`
 
-Runs on PR / push to `main`, skipped for doc-only changes (`paths-ignore: ['**/*.md']`). Jobs:
+Runs on every PR to `main`, and on push to `main` except for doc-only changes
+(`paths-ignore: ['**/*.md']`). Jobs:
 
 - **Lint**: Rubocop, ERB Lint (Ruby), Biome (frontend)
 - **Security**: Gitleaks (secret scan), Brakeman (SAST)
@@ -83,11 +84,11 @@ key: ...-${{ hashFiles('.ruby-version') }}-ruby-wasm
 ```
 
 ```yaml
-# ✅ docs-only commit — ci.yml path filter skips the full run, saving ~5 min
-#    (only works if the commit contains no code changes alongside the .md edits)
+# ✅ docs-only push to main — ci.yml path filter skips the run and the deploy
+#    (PRs always run CI, because the jobs are required status checks)
 
-# ❌ mix a code change into a docs commit — the path filter won't match,
-#    CI runs anyway, and the intent of the commit is unclear
+# ❌ add paths-ignore to the pull_request trigger — a docs-only PR then never
+#    gets its required checks and cannot be merged (PR #938)
 ```
 
 ## Automation notes
@@ -98,8 +99,8 @@ key: ...-${{ hashFiles('.ruby-version') }}-ruby-wasm
   A `cooldown` delays new releases (major 30 days, minor 14, patch 7), so a fresh release with
   no Dependabot PR yet is expected, not a misconfiguration — bump it by hand if it can't wait.
   Ruby/Node versions live in dotfiles that Dependabot doesn't track; bump those manually.
-- **CI path filters**: `ci.yml` skips runs when only `**/*.md` files change — a docs-only commit
-  shouldn't also touch code, or it will trigger a full CI run unnecessarily.
+- **CI path filters**: `ci.yml` skips `push` runs when only `**/*.md` files change. The
+  `pull_request` trigger has no filter on purpose, since the `main` ruleset requires its jobs.
 - **Git hooks (Lefthook)**: `pre-commit` runs the linters (Rubocop, ERB Lint, Biome), Gitleaks,
   Brakeman, and the RSpec suite (default Playwright/Chromium driver) — there is no `pre-push`
   hook. Cross-browser system specs (Firefox, WebKit, Selenium/Chrome) run only in CI, as the
