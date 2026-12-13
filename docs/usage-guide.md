@@ -194,17 +194,17 @@ Clicking an example loads it directly into the editor.
 
 ![ReDoS check](screenshots/features/gif_redos.gif)
 
-Open the **ReDoS check** tab beside the railroad diagram to check the pattern
+Open the **ReDoS** tab next to the railroad diagram label to check the pattern
 for ReDoS (Regular Expression Denial of Service). The check runs in your browser
 with [recheck](https://makenowjust-labs.github.io/recheck/), which is
-downloaded the first time you open the tab (about 1 MB). After you change the
-pattern, press **Check this pattern**.
+downloaded the first time you open the tab (about 1 MB). While the tab is open,
+the pattern is checked again when you pause typing.
 
 The tab shows:
 
-- **recheck says**: `Safe`, `Vulnerable` or `Unknown` (syntax it does not support)
-- **Attack string** and **Hotspot**, for a vulnerable pattern
-- **On Ruby x.y.z**: how long Rubree's own Ruby takes on that attack string
+- **recheck**: `Safe`, `Vulnerable` or `Unknown` (syntax it does not support)
+- **Ruby x.y.z**: how long Rubree's own Ruby takes on the attack string
+- **Hotspot** and **Attack string**, for a vulnerable pattern
 
 recheck does not see the memoization of Ruby 3.2 and later, so a pattern it
 reports as vulnerable can still be fast on this Ruby.

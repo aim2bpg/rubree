@@ -627,7 +627,7 @@ RSpec.describe "RegularExpressionFlow" do
         expect(page).to have_text('exponential')
         expect(page).to have_text('"a" * 31')
         expect(page).to have_css('mark', text: 'a')
-        expect(page).to have_text(/handled the attack string \(\d+ characters\) in <?\d+ ms/, wait: 10)
+        expect(page).to have_text(/<?\d+ ms \(\d+ chars\)/, wait: 10)
       end
     end
 
@@ -635,18 +635,24 @@ RSpec.describe "RegularExpressionFlow" do
       check '(a)\\1*$'
 
       within('#redos-panel') do
-        expect(page).to have_text('did not finish within 1 second', wait: 30)
+        expect(page).to have_text('Did not finish within 1 second', wait: 30)
       end
     end
 
-    it "shows a safe pattern without an attack string, with its options in the literal" do
+    it "shows a safe pattern without an attack string, and copies it with its options" do
       check '/users/\\d+', options: 'mix'
 
       within('#redos-panel') do
-        expect(page).to have_text('//users/\\d+/imx')
         expect(page).to have_text('Safe', wait: 30)
         expect(page).to have_no_text('Attack string')
       end
+
+      page.execute_script(<<~JS)
+        navigator.clipboard.writeText = (text) => { window.copiedPattern = text; return Promise.resolve(); };
+        document.querySelector('#redos-panel a').addEventListener('click', (event) => event.preventDefault());
+      JS
+      click_link 'Copy and open recheck'
+      expect(page.evaluate_script('window.copiedPattern')).to eq('//users/\\d+/imx')
     end
 
     it "reports syntax recheck does not support as unknown" do
@@ -663,19 +669,24 @@ RSpec.describe "RegularExpressionFlow" do
 
       within('#redos-panel') do
         expect(page).to have_css('[role="alert"]', text: 'blocked worker')
-        expect(page).to have_link('open the recheck Playground')
+        expect(page).to have_link('Copy and open recheck')
       end
     end
 
-    it "offers to check again after the pattern changes" do
+    it "checks again by itself after the pattern changes" do
       check '^\\d+$'
       within('#redos-panel') { expect(page).to have_text('Safe', wait: 30) }
 
       fill_in 'regular_expression_expression', with: '^(a|a)*$'
+      within('#redos-panel') { expect(page).to have_text('Vulnerable', wait: 30) }
+    end
+
+    it "says a pattern cannot be read yet instead of judging it" do
+      check '(a+'
+
       within('#redos-panel') do
-        expect(page).to have_no_text('Safe')
-        click_button 'Check this pattern'
-        expect(page).to have_text('Vulnerable', wait: 30)
+        expect(page).to have_text('recheck cannot read this pattern yet', wait: 30)
+        expect(page).to have_no_text('Unknown')
       end
     end
 
