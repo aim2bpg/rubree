@@ -23,6 +23,17 @@ class RegularExpression
       test_string.nil? || test_string.empty?
   end
 
+  OPTION_FLAGS = {
+    "i" => Regexp::IGNORECASE,
+    "m" => Regexp::MULTILINE,
+    "x" => Regexp::EXTENDED
+  }.freeze
+
+  # The bits for Regexp.new from the letters of the options field.
+  def self.regexp_options(options)
+    options.to_s.downcase.chars.filter_map { |flag| OPTION_FLAGS[flag] }.inject(0, :|)
+  end
+
   ESCAPE_DECODE_MAP = {
     "\\" => "\\", "n" => "\n", "t" => "\t", "r" => "\r",
     "f"  => "\f", "v" => "\v", "a" => "\a", "e" => "\e", "0" => "\0"
@@ -152,15 +163,7 @@ class RegularExpression
   end
 
   def parse_options
-    return 0 if options.blank?
-
-    option_map = {
-      "i" => Regexp::IGNORECASE,
-      "m" => Regexp::MULTILINE,
-      "x" => Regexp::EXTENDED
-    }
-
-    options.downcase.chars.map { |opt| option_map[opt] }.compact.inject(0, :|)
+    self.class.regexp_options(options)
   end
 
   def validate_regular_expression
