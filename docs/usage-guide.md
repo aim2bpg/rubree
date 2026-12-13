@@ -194,12 +194,13 @@ Clicking an example loads it directly into the editor.
 
 ![ReDoS check](screenshots/features/gif_redos.gif)
 
-Click the magnifying glass icon next to "Options:" to check the pattern for
-ReDoS (Regular Expression Denial of Service). The check runs in your browser
+Open the **ReDoS check** tab beside the railroad diagram to check the pattern
+for ReDoS (Regular Expression Denial of Service). The check runs in your browser
 with [recheck](https://makenowjust-labs.github.io/recheck/), which is
-downloaded the first time you use it (about 1 MB).
+downloaded the first time you open the tab (about 1 MB). After you change the
+pattern, press **Check this pattern**.
 
-The dialog shows:
+The tab shows:
 
 - **recheck says**: `Safe`, `Vulnerable` or `Unknown` (syntax it does not support)
 - **Attack string** and **Hotspot**, for a vulnerable pattern

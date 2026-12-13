@@ -1,14 +1,21 @@
 <div data-controller="diagram-modal">
   <div class="flex flex-col space-y-2 rounded border border-gray-700 bg-gray-900 p-4 min-h-[140px] text-white text-left relative">
+    <div role="tablist" class="flex gap-4 border-b border-gray-700">
+      <button type="button" role="tab" id="diagram-tab" aria-controls="diagram-panel" aria-selected="true" data-recheck-target="tab" data-recheck-name-param="diagram" data-action="recheck#select keydown->recheck#move" class="pb-1.5 -mb-px border-b-2 border-transparent text-sm font-bold whitespace-nowrap text-gray-400 hover:text-white aria-selected:border-blue-400 aria-selected:text-white">
+        <%= t("regular_expressions.tabs.diagram") %>
+      </button>
+      <button type="button" role="tab" id="redos-tab" aria-controls="redos-panel" aria-selected="false" data-recheck-target="tab" data-recheck-name-param="redos" data-action="recheck#select keydown->recheck#move" class="pb-1.5 -mb-px border-b-2 border-transparent text-sm font-bold whitespace-nowrap text-gray-400 hover:text-white aria-selected:border-blue-400 aria-selected:text-white">
+        <%= t("regular_expressions.tabs.redos") %>
+      </button>
+    </div>
+
+    <div role="tabpanel" id="diagram-panel" aria-labelledby="diagram-tab" data-recheck-target="panel" data-name="diagram" class="flex flex-col flex-1 space-y-2">
     <% diagram_error = @diagram_error_message.presence || (regular_expression.errors[:diagram].first if regular_expression.errors[:diagram].present?) %>
     <% if diagram_error.present? %>
-      <label class="text-sm font-bold mb-2 text-white"><%= t("regular_expressions.results.railroad_diagram") %></label>
       <div class="bg-red-100 border-4 border-double border-red-600 text-red-800 p-4 rounded-md font-semibold whitespace-pre-wrap mb-2"><%= h diagram_error.to_s.encode("UTF-8", invalid: :replace, undef: :replace, replace: "?") %></div>
 
     <% elsif @svg_output.present? %>
-      <div class="flex justify-between items-center mb-2">
-        <label class="text-sm font-bold text-white"><%= t("regular_expressions.results.railroad_diagram") %></label>
-
+      <div class="flex justify-end items-center">
         <div class="flex items-center gap-2">
           <!-- Modal open button -->
           <button
@@ -64,6 +71,11 @@
     <% else %>
       <p class="text-gray-500 m-auto text-center"><%= t("regular_expressions.results.railroad_diagram_placeholder") %></p>
     <% end %>
+    </div>
+
+    <div role="tabpanel" id="redos-panel" aria-labelledby="redos-tab" data-recheck-target="panel" data-name="redos" class="hidden">
+      <%= render "regular_expressions/results/redos" %>
+    </div>
   </div>
 
   <!-- Modal container -->

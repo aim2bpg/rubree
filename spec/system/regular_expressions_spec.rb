@@ -616,13 +616,13 @@ RSpec.describe "RegularExpressionFlow" do
     def check(pattern, options: nil)
       fill_in 'regular_expression_expression', with: pattern
       fill_in 'regular_expression_options', with: options if options
-      find('[data-action="recheck#open"]').click
+      find_by_id('redos-tab').click
     end
 
     it "shows the verdict, the attack string and how long this Ruby takes" do
       check '^(a|a)*$'
 
-      within('#recheck-modal') do
+      within('#redos-panel') do
         expect(page).to have_text('Vulnerable', wait: 30)
         expect(page).to have_text('exponential')
         expect(page).to have_text('"a" * 31')
@@ -634,7 +634,7 @@ RSpec.describe "RegularExpressionFlow" do
     it "says when this Ruby cannot finish the attack string" do
       check '(a)\\1*$'
 
-      within('#recheck-modal') do
+      within('#redos-panel') do
         expect(page).to have_text('did not finish within 1 second', wait: 30)
       end
     end
@@ -642,7 +642,7 @@ RSpec.describe "RegularExpressionFlow" do
     it "shows a safe pattern without an attack string, with its options in the literal" do
       check '/users/\\d+', options: 'mix'
 
-      within('#recheck-modal') do
+      within('#redos-panel') do
         expect(page).to have_text('//users/\\d+/imx')
         expect(page).to have_text('Safe', wait: 30)
         expect(page).to have_no_text('Attack string')
@@ -652,7 +652,7 @@ RSpec.describe "RegularExpressionFlow" do
     it "reports syntax recheck does not support as unknown" do
       check '/\\*(?~\\*/)*\\*/'
 
-      within('#recheck-modal') do
+      within('#redos-panel') do
         expect(page).to have_text('Unknown', wait: 30)
       end
     end
@@ -661,20 +661,41 @@ RSpec.describe "RegularExpressionFlow" do
       page.execute_script("window.Worker = class { constructor() { throw new Error('blocked worker'); } };")
       check '^a$'
 
-      within('#recheck-modal') do
+      within('#redos-panel') do
         expect(page).to have_css('[role="alert"]', text: 'blocked worker')
-        expect(page).to have_link('Open the recheck Playground')
+        expect(page).to have_link('open the recheck Playground')
       end
     end
 
-    it "closes and checks the next pattern" do
+    it "offers to check again after the pattern changes" do
       check '^\\d+$'
-      within('#recheck-modal') { expect(page).to have_text('Safe', wait: 30) }
-      find('#recheck-modal [aria-label="Close"]').click
-      expect(page).to have_no_css('#recheck-modal')
+      within('#redos-panel') { expect(page).to have_text('Safe', wait: 30) }
 
-      check '^(a|a)*$'
-      within('#recheck-modal') { expect(page).to have_text('Vulnerable', wait: 30) }
+      fill_in 'regular_expression_expression', with: '^(a|a)*$'
+      within('#redos-panel') do
+        expect(page).to have_no_text('Safe')
+        click_button 'Check this pattern'
+        expect(page).to have_text('Vulnerable', wait: 30)
+      end
+    end
+
+    it "keeps the result while only the test string changes" do
+      check '^\\d+$'
+      within('#redos-panel') { expect(page).to have_text('Safe', wait: 30) }
+
+      fill_in 'regular_expression_test_string', with: '123'
+      expect(page).to have_css('mark', text: '123')
+      expect(page).to have_css('#redos-tab[aria-selected="true"]')
+      within('#redos-panel') { expect(page).to have_text('Safe') }
+    end
+
+    it "asks for a pattern first, and switches back to the diagram" do
+      find_by_id('redos-tab').click
+      within('#redos-panel') { expect(page).to have_text('Enter a pattern to check it.') }
+
+      find_by_id('diagram-tab').click
+      expect(page).to have_text('Railroad diagram will appear here')
+      expect(page).to have_no_css('#redos-panel')
     end
   end
 
