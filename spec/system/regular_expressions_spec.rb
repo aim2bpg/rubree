@@ -649,6 +649,56 @@ RSpec.describe "RegularExpressionFlow" do
       end
     end
 
+    describe "Fragment permalinks" do
+      def encode(data)
+        Base64.urlsafe_encode64(data.to_json, padding: false)
+      end
+
+      def pattern_value
+        find('textarea#regular_expression_expression').value
+      end
+
+      it "loads form data when the app is opened with the link" do
+        visit "about:blank"
+        visit "#{root_path}#p=#{encode(r: 'foo', t: 'foo bar')}"
+
+        expect(page).to have_css('mark', text: 'foo', wait: 3)
+        expect(pattern_value).to eq('foo')
+      end
+
+      it "loads a link pasted into an open tab and clears fields it does not carry" do
+        fill_in 'regular_expression_options', with: 'i'
+
+        execute_script("window.location.hash = arguments[0]", "p=#{encode(r: 'bar', t: 'bar')}")
+
+        expect(page).to have_css('mark', text: 'bar', wait: 3)
+        expect(pattern_value).to eq('bar')
+        expect(find('input#regular_expression_options').value).to eq('')
+      end
+
+      it "puts the data in the fragment when sharing" do
+        fill_in 'regular_expression_expression', with: 'foo'
+        execute_script("navigator.clipboard.writeText = (text) => { window.sharedUrl = text; return Promise.resolve(); }")
+
+        find('button[data-action="click->permalink#share"]').click
+
+        shared = URI.parse(evaluate_script("window.sharedUrl"))
+        expect(shared.query).to be_nil
+        expect(shared.fragment).to eq("p=#{encode(r: 'foo')}")
+      end
+
+      it "keeps the fragment when switching the language" do
+        fragment = "p=#{encode(r: 'foo', t: 'foo')}"
+        execute_script("window.location.hash = arguments[0]", fragment)
+
+        find('[data-test="locale-toggle"]').click
+
+        expect(page).to have_current_path(/locale=/, url: true, wait: 3)
+        expect(URI.parse(current_url).fragment).to eq(fragment)
+        expect(pattern_value).to eq('foo')
+      end
+    end
+
     describe "Round-trip: Encode and decode" do
       it "can encode form state to URL and decode it back" do
         # Manually construct a permalink URL (simulating what share button would create)

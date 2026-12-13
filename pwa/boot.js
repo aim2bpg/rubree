@@ -290,8 +290,15 @@ async function init() {
       // brief pause so the welcome message is perceivable (~1s)
       await new Promise((r) => setTimeout(r, 1000));
 
-      // Navigate the current window to the app root (same-tab navigation)
-      window.location.href = './';
+      // Open the app in the same tab, keeping the permalink data (#p=, or ?p= in
+      // older links). Reload explicitly: assigning a URL that differs only in its
+      // fragment would not load the app.
+      const appUrl = new URL(
+        `./${window.location.search}${window.location.hash}`,
+        window.location.href,
+      );
+      window.history.replaceState(null, "", appUrl);
+      window.location.reload();
     } catch (e) {
       // Safari-safe error logging: completely avoid touching the error object if possible
       let errorMsg = "Unknown error occurred";

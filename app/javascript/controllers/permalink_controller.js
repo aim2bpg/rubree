@@ -4,12 +4,29 @@ export default class extends Controller {
   static targets = ["button", "pattern", "test", "options", "substitution"];
 
   connect() {
+    // Only the form instance restores state; the share button and the locale
+    // toggle use this controller for their click actions.
+    if (this.element.tagName !== "FORM") return;
+
+    // Opening a permalink in a tab that already shows the app only changes the
+    // fragment, so the page is not reloaded.
+    this.boundLoadFromUrl = this.loadFromUrl.bind(this);
+    window.addEventListener("hashchange", this.boundLoadFromUrl);
     this.loadFromUrl();
   }
 
+  disconnect() {
+    if (this.boundLoadFromUrl) {
+      window.removeEventListener("hashchange", this.boundLoadFromUrl);
+    }
+  }
+
+  // The data lives in the fragment (#p=), which browsers never send to the
+  // server. Links shared before that used the query string (?p=).
   loadFromUrl() {
-    const params = new URLSearchParams(window.location.search);
-    const encodedData = params.get("p");
+    const encodedData =
+      new URLSearchParams(window.location.hash.slice(1)).get("p") ||
+      new URLSearchParams(window.location.search).get("p");
 
     if (!encodedData || encodedData.trim() === "") return;
 
@@ -52,17 +69,13 @@ export default class extends Controller {
         ? this.substitutionTarget
         : document.getElementById("regular_expression_substitution");
 
-      if (fullData.pattern && patternField) {
-        patternField.value = fullData.pattern;
-      }
-      if (fullData.test && testField) {
-        testField.value = fullData.test;
-      }
-      if (fullData.options && optionsField) {
-        optionsField.value = fullData.options;
-      }
-      if (fullData.substitution && substitutionField) {
-        substitutionField.value = fullData.substitution;
+      // Empty the fields the link does not carry, so nothing is left over from
+      // what was on screen before.
+      if (patternField) patternField.value = fullData.pattern || "";
+      if (testField) testField.value = fullData.test || "";
+      if (optionsField) optionsField.value = fullData.options || "";
+      if (substitutionField) {
+        substitutionField.value = fullData.substitution || "";
       }
 
       // Trigger form submission
@@ -113,7 +126,7 @@ export default class extends Controller {
         .replace(/=/g, "");
 
       const url = new URL(window.location.origin + window.location.pathname);
-      url.searchParams.set("p", urlSafe);
+      url.hash = `p=${urlSafe}`;
 
       navigator.clipboard.writeText(url.toString()).then(
         () => this.showTooltip(url.toString()),
@@ -122,6 +135,14 @@ export default class extends Controller {
     } catch (e) {
       console.error("Failed to generate permalink:", e);
     }
+  }
+
+  // The server builds the locale link and never sees the fragment.
+  keepFragment(event) {
+    const link = event.currentTarget;
+    const url = new URL(link.href);
+    url.hash = window.location.hash;
+    link.href = url.toString();
   }
 
   showTooltip(url) {
