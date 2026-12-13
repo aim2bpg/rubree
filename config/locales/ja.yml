@@ -37,6 +37,7 @@ ja:
       please_enter: 正規表現パターンとテスト文字列を入力してください。
       match_result_label: "マッチ結果:"
       invalid_regex: 無効な正規表現です。
+      timed_out: "マッチに時間がかかりすぎたため中断しました。正規表現が大量のバックトラックを起こしている可能性があります（ReDoS）。テスト文字列を短くするか、正規表現を見直してください。"
       no_matches: マッチがありません。
       match_groups: "マッチグループ:"
       match_number: マッチ %{number}件目

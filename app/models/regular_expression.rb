@@ -13,6 +13,11 @@ class RegularExpression
               :match_success, :diagram_error_message,
               :substitution_result, :substitution_error
 
+  # Set when Regexp.timeout stopped a match, typically catastrophic backtracking.
+  def timed_out?
+    @timed_out == true
+  end
+
   def unready?
     regular_expression.nil? || regular_expression.empty? ||
       test_string.nil? || test_string.empty?
@@ -76,8 +81,7 @@ class RegularExpression
   def match_spans
     return [] if unready? || regexp.nil?
 
-    decoded_test_string.to_enum(:scan, regexp).map.with_index do |_, i|
-      match = Regexp.last_match
+    scan_matches.map.with_index do |match, i|
       {
         start: match.begin(0),
         end: match.end(0),
@@ -101,9 +105,15 @@ class RegularExpression
   def substitute
     return nil if unready? || regexp.nil? || substitution_string.nil?
 
+    scan_matches
+    return nil if timed_out?
+
     substitution = RegularExpression::Substitution.new(regular_expression: regexp, test_string: decoded_test_string, substitution_string:)
     @substitution_error = substitution.error_message
     @substitution_result = substitution.result
+  rescue Regexp::TimeoutError
+    @timed_out = true
+    nil
   end
 
   def ruby_code
@@ -115,8 +125,14 @@ class RegularExpression
 
   private
 
+  # Scanned once: a slow pattern must not run again for every part of the page.
   def scan_matches
-    decoded_test_string.to_enum(:scan, regexp).map { Regexp.last_match }
+    return [] if timed_out?
+
+    @scan_matches ||= decoded_test_string.to_enum(:scan, regexp).map { Regexp.last_match }
+  rescue Regexp::TimeoutError
+    @timed_out = true
+    []
   end
 
   def regexp
@@ -150,6 +166,10 @@ class RegularExpression
       return
     end
 
+    # Every match is needed for the page, so a timeout has to surface here.
+    scan_matches
+    return errors.add(:base, "Match timed out") if timed_out?
+
     times = []
     last_match = nil
     matched = false
@@ -166,5 +186,8 @@ class RegularExpression
     @average_elapsed_time_ms = (times.sum / times.size * 1000).round(3)
     @match_success = matched
     @match_data = last_match
+  rescue Regexp::TimeoutError
+    @timed_out = true
+    errors.add(:base, "Match timed out")
   end
 end
