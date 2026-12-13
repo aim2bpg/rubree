@@ -42,9 +42,9 @@ blank. Rubree shows which one happened:
   default, so the text is used as you type it, the same as in Rubular.
 - **Railroad diagram** of your pattern
 - **Ruby code** snippet for your pattern
-- **ReDoS check**: opens the
-  [recheck Playground](https://makenowjust-labs.github.io/recheck/), an outside
-  site. Rubree copies the pattern, and you paste it there.
+- **ReDoS check**: runs
+  [recheck](https://makenowjust-labs.github.io/recheck/) in your browser, then
+  times its attack string on Rubree's Ruby
 - **Time limit**: a match that runs for more than 1 second is stopped
 
 ## Browsers

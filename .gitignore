@@ -40,6 +40,9 @@
 # Ignore master key for decrypting credentials and more.
 /config/master.key
 
+# Built by "yarn build:recheck"
+/pwa/public/recheck/
+
 /app/assets/builds/*
 !/app/assets/builds/.keep
 

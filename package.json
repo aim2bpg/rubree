@@ -5,10 +5,13 @@
     "@biomejs/biome": "2.6.10",
     "@playwright/mcp": "^0.0.86",
     "esbuild": "^0.28.2",
-    "playwright": "1.64.0"
+    "playwright": "1.64.0",
+    "recheck": "5.0.0-beta.2"
   },
   "scripts": {
     "build": "esbuild app/javascript/*.* --bundle --sourcemap --format=esm --outdir=app/assets/builds --public-path=/assets",
+    "postbuild": "yarn build:recheck",
+    "build:recheck": "esbuild app/javascript/workers/recheck_worker.js --bundle --format=esm --minify --outfile=pwa/public/recheck/worker.js && cp node_modules/recheck/LICENSE pwa/public/recheck/LICENSE",
     "build:css": "npx @tailwindcss/cli -i ./app/assets/stylesheets/application.tailwind.css -o ./app/assets/builds/application.css --minify",
     "lint": "biome lint ./",
     "lint:fix": "biome lint --write ./",

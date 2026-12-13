@@ -1,6 +1,10 @@
 require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
+  # The recheck worker is built into pwa/public, which the static host serves in
+  # production. It is kept out of public/ so that it is not packed into app.wasm.
+  config.middleware.use Rack::Static, urls: [ "/recheck" ], root: Rails.root.join("pwa/public").to_s
+
   # Settings specified here will take precedence over those in config/application.rb.
 
   # Make code changes take effect immediately without server restart.

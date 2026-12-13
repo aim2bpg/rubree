@@ -27,7 +27,7 @@ of this philosophy:
   rejected because all diagram logic must compile to WASM and run client-side
 - Ruby code snippet generation for the pattern under test
 - Shareable permalinks that encode the full editor state in the URL
-- ReDoS checks via an embedded recheck Playground
+- ReDoS checks with recheck in a Web Worker, verified against Rubree's own Ruby
 
 **For more background**, see the launch article:
 

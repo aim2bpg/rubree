@@ -68,6 +68,11 @@
   resolved "https://registry.yarnpkg.com/@biomejs/cli-win32-x64/-/cli-win32-x64-2.6.10.tgz#6732badac8e1be3f403f417b2d500d902883985e"
   integrity sha512-JxmB7xWbMJxYhuEh/3E3GuVyp0aU1Yzw2RZDF6IstobKAlpXvh3FjBx1F6g66sETvqPuBzE6l2CNGWdptIILPA==
 
+"@dual-bundle/import-meta-resolve@^4.2.1":
+  version "4.2.1"
+  resolved "https://registry.yarnpkg.com/@dual-bundle/import-meta-resolve/-/import-meta-resolve-4.2.1.tgz#cd0b25b3808cd9e684cd6cd549bbf8e1dcf05ee7"
+  integrity sha512-id+7YRUgoUX6CgV0DtuhirQWodeeA7Lf4i2x71JS/vtA5pRb/hIGWlw+G6MeXvsM+MXrz0VAydTGElX1rAfgPg==
+
 "@emnapi/core@^1.11.3":
   version "1.11.3"
   resolved "https://registry.yarnpkg.com/@emnapi/core/-/core-1.11.3.tgz#5e95348a42cd1e06f0b9aa380cd74091daa4d520"
@@ -366,6 +371,11 @@
     "@parcel/watcher-linux-x64-musl" "2.6.0"
     "@parcel/watcher-win32-arm64" "2.6.0"
     "@parcel/watcher-win32-x64" "2.6.0"
+
+"@pkgr/core@^0.3.6":
+  version "0.3.6"
+  resolved "https://registry.yarnpkg.com/@pkgr/core/-/core-0.3.6.tgz#3569708bd4be4d8870ba32bf1c456dac81600d97"
+  integrity sha512-SEeaJLb3qBNF/OaXnaR1NmmBbFYk1zC0ZH/52fATcRPLFg/p791YrcyFFy44Bo9sLaGuSuLp5Q6axbb/O+v/RA==
 
 "@playwright/mcp@^0.0.86":
   version "0.0.86"
@@ -709,10 +719,62 @@ playwright@1.66.0-alpha-2026-11-18:
   dependencies:
     playwright-core "1.66.0-alpha-2026-11-18"
 
+recheck-jar@5.0.0-beta.2:
+  version "5.0.0-beta.2"
+  resolved "https://registry.yarnpkg.com/recheck-jar/-/recheck-jar-5.0.0-beta.2.tgz#da6f99e5c8cede324bda5a4de4a957367a8c9e09"
+  integrity sha512-cXR4n/TlSbi7lHdkeItf53sPcRA0zfAM3XnxW52P8ROUvx6Mx2lCYjpE4skywfG+A3jXo4qciPrByHFJq3rEdg==
+
+recheck-linux-arm64@5.0.0-beta.2:
+  version "5.0.0-beta.2"
+  resolved "https://registry.yarnpkg.com/recheck-linux-arm64/-/recheck-linux-arm64-5.0.0-beta.2.tgz#631a810ec67cb4a536bfd9e549d80f46e4105465"
+  integrity sha512-zoF7rmY2RsfqTSOAAnQi9MCRZpVQ19vj9GkFUSd1oyqomeOaQbGe3gmS0XHCQO6Yh0tcZ4mdJkeV58a5ltUCUg==
+
+recheck-linux-x64@5.0.0-beta.2:
+  version "5.0.0-beta.2"
+  resolved "https://registry.yarnpkg.com/recheck-linux-x64/-/recheck-linux-x64-5.0.0-beta.2.tgz#4d318f1d96b5bd43cd79219cdb4367e8d9dba8a7"
+  integrity sha512-BMXD6RuiG9pprnNBheMiX0oeozuvroyxd1RQ+hsXMjn9csK6Lu+nOIdac/P7bAUiRCRAKlOZEQcDhTwWm5qW+A==
+
+recheck-macos-arm64@5.0.0-beta.2:
+  version "5.0.0-beta.2"
+  resolved "https://registry.yarnpkg.com/recheck-macos-arm64/-/recheck-macos-arm64-5.0.0-beta.2.tgz#3d3ed5b2ee361a25e8a2e6d8e1719906438ecab0"
+  integrity sha512-GJg5IyF/53wNWM+5HpcV3OcOsLDotf7L1j46uNEdCC6fFWmHl282NXfDCnA6BTxRp3sP8pciuA3uypQGDhgaMA==
+
+recheck-macos-x64@5.0.0-beta.2:
+  version "5.0.0-beta.2"
+  resolved "https://registry.yarnpkg.com/recheck-macos-x64/-/recheck-macos-x64-5.0.0-beta.2.tgz#37df7368e6f2c65d86bf9463bafa016af408ea92"
+  integrity sha512-9+VR6DNzqG2N6lENEWcyTA0Xn1yYB0DUPBsqfU90MwEak3F2p24dv3zgUiEL9PYlPLZY6dzSqbE+FOumO3zPjg==
+
+recheck-windows-x64@5.0.0-beta.2:
+  version "5.0.0-beta.2"
+  resolved "https://registry.yarnpkg.com/recheck-windows-x64/-/recheck-windows-x64-5.0.0-beta.2.tgz#0eee229f9b265415e425cb7273747eba145e0561"
+  integrity sha512-I0DoQkpjNYH/9nOEMYeSNeUFfQjUYLLgdBiclJyKya8cn6UI0dNAOrjW0xeQWY2yQ96K2DkacdANB7FwODIbsQ==
+
+recheck@5.0.0-beta.2:
+  version "5.0.0-beta.2"
+  resolved "https://registry.yarnpkg.com/recheck/-/recheck-5.0.0-beta.2.tgz#8429929af154344aa3f8770526642b142595e323"
+  integrity sha512-9QlhhZ1k6kZJfeKD9L9jWtyb6PGSG+zOBnovS/QCX4hQ5XqBxCfeacFgUGMY1v5jkRLvg+PodUot8E60vgq0Mg==
+  dependencies:
+    synckit "0.12.3"
+  optionalDependencies:
+    recheck-jar "5.0.0-beta.2"
+    recheck-linux-arm64 "5.0.0-beta.2"
+    recheck-linux-x64 "5.0.0-beta.2"
+    recheck-macos-arm64 "5.0.0-beta.2"
+    recheck-macos-x64 "5.0.0-beta.2"
+    recheck-windows-x64 "5.0.0-beta.2"
+
 source-map-js@>=1.2.2, source-map-js@^1.2.1:
   version "1.2.2"
   resolved "https://registry.yarnpkg.com/source-map-js/-/source-map-js-1.2.2.tgz#79fb88d97535a21cb27162cb05d211b67acea4ab"
   integrity sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw==
+
+synckit@0.12.3:
+  version "0.12.3"
+  resolved "https://registry.yarnpkg.com/synckit/-/synckit-0.12.3.tgz#6e30a3441d095ed04c311077350ce205465512d6"
+  integrity sha512-U+/AXT6LWsxnj2vz9HeUuPWBNgdWxjyIEjEPdbJARC9txmgPzo2VEdqnFo4hHaNyMPtycyVJrSaQYeQv/PoyyA==
+  dependencies:
+    "@dual-bundle/import-meta-resolve" "^4.2.1"
+    "@pkgr/core" "^0.3.6"
 
 tailwindcss@4.3.5, tailwindcss@^4.1.10:
   version "4.3.5"
