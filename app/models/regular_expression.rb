@@ -1,7 +1,8 @@
 class RegularExpression
   include ActiveModel::Model
 
-  attr_accessor :regular_expression, :test_string, :options, :substitution_string
+  attr_accessor :regular_expression, :test_string, :options, :substitution_string,
+                :interpret_escapes
 
   validates :regular_expression, exclusion: { in: [nil, ""], message: :blank }
   validates :test_string, exclusion: { in: [nil, ""], message: :blank }
@@ -22,8 +23,10 @@ class RegularExpression
     "f"  => "\f", "v" => "\v", "a" => "\a", "e" => "\e", "0" => "\0"
   }.freeze
 
+  # The test string is taken as typed, the way Ruby would read it from a file.
+  # Escape sequences in it are converted only when the user asks for that.
   def decoded_test_string
-    return test_string if test_string.nil?
+    return test_string if test_string.nil? || !ActiveModel::Type::Boolean.new.cast(interpret_escapes)
 
     test_string.gsub(/\\(\\|n|t|r|f|v|a|e|0|x[0-9a-fA-F]{2}|u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4})/) do
       seq = Regexp.last_match(1)

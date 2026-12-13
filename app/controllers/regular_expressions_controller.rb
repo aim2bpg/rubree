@@ -56,6 +56,6 @@ class RegularExpressionsController < ApplicationController
   private
 
   def regular_expression_params
-    params.require(:regular_expression).permit(:regular_expression, :test_string, :options, :substitution_string)
+    params.require(:regular_expression).permit(:regular_expression, :test_string, :options, :substitution_string, :interpret_escapes)
   end
 end
