@@ -1,7 +1,38 @@
 import { Controller } from "@hotwired/stimulus";
 
+// ReDoS check: recheck judges the pattern in a Web Worker, then Rubree runs the
+// reported attack string on its own Ruby, which knows optimizations recheck
+// does not model.
 export default class extends Controller {
-  openPlayground(event) {
+  static targets = [
+    "dialog",
+    "literal",
+    "progress",
+    "progressText",
+    "failure",
+    "failureText",
+    "result",
+    "status",
+    "detail",
+    "attackSection",
+    "attack",
+    "hotspotSection",
+    "hotspot",
+    "ruby",
+    "rubyText",
+    "copyLabel",
+  ];
+
+  static values = {
+    verifyUrl: String,
+    messages: Object,
+  };
+
+  disconnect() {
+    this.stopWorker();
+  }
+
+  open(event) {
     event.preventDefault();
 
     const pattern = document.getElementById(
@@ -9,100 +40,176 @@ export default class extends Controller {
     )?.value;
     if (!pattern) return;
 
-    // recheck reads a literal: the source is between the first and last slash.
-    const options =
+    this.pattern = pattern;
+    this.options =
       document.getElementById("regular_expression_options")?.value || "";
-    const flags = [..."imx"]
-      .filter((flag) => options.toLowerCase().includes(flag))
+    this.flags = [..."imx"]
+      .filter((flag) => this.options.toLowerCase().includes(flag))
       .join("");
-    const literal = `/${pattern}/${flags}`;
+    this.literalTarget.textContent = `/${pattern}/${this.flags}`;
+    this.copyLabelTarget.textContent = this.messagesValue.copy;
 
-    const modal = this.createModal(literal);
-    document.body.appendChild(modal);
-    modal.querySelector("#recheck-iframe").src =
-      "https://makenowjust-labs.github.io/recheck/playground/";
+    this.dialogTarget.showModal();
+    this.check();
+  }
 
-    // The Playground takes no input from outside, so have it ready to paste.
-    navigator.clipboard?.writeText(literal).then(
-      () => this.showCopied(modal.querySelector("#copy-pattern-btn")),
+  close() {
+    this.dialogTarget.close();
+  }
+
+  // A click on the backdrop lands on the dialog element itself.
+  backdropClose(event) {
+    if (event.target === this.dialogTarget) this.close();
+  }
+
+  // Also runs when the dialog is closed with the Escape key.
+  closed() {
+    this.run = null;
+    if (this.busy) this.stopWorker();
+  }
+
+  cancel() {
+    this.close();
+  }
+
+  copy() {
+    navigator.clipboard?.writeText(this.literalTarget.textContent).then(
+      () => {
+        this.copyLabelTarget.textContent = this.messagesValue.copied;
+      },
       (error) => console.warn("Failed to copy pattern:", error),
     );
   }
 
-  showCopied(button) {
-    const copyText = button.querySelector(".copy-text");
-    const copiedText = button.querySelector(".copied-text");
-    copyText.classList.add("hidden");
-    copiedText.classList.remove("hidden");
-    setTimeout(() => {
-      copyText.classList.remove("hidden");
-      copiedText.classList.add("hidden");
-    }, 2000);
+  check() {
+    const run = {};
+    this.run = run;
+    this.busy = true;
+    this.show(this.progressTarget);
+    this.progressTextTarget.textContent = this.worker
+      ? this.messagesValue.checking
+      : this.messagesValue.loading;
+
+    try {
+      // Relative to the page, so it works under a sub path such as /rubree/.
+      this.worker ||= new Worker(
+        new URL("recheck/worker.js", document.baseURI),
+        { type: "module" },
+      );
+    } catch (error) {
+      this.fail(error.message);
+      return;
+    }
+
+    this.worker.onmessage = ({ data }) => {
+      if (this.run !== run) return;
+      this.busy = false;
+      if (data.error) this.fail(data.error);
+      else this.render(data.diagnostics, run);
+    };
+    this.worker.onerror = () => {
+      this.stopWorker();
+      if (this.run === run) this.fail(this.messagesValue.loadFailed);
+    };
+    this.worker.postMessage({ source: this.pattern, flags: this.flags });
   }
 
-  createModal(wrappedPattern) {
-    const modal = document.createElement("div");
-    modal.id = "recheck-modal";
-    modal.className =
-      "fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center";
+  stopWorker() {
+    this.worker?.terminate();
+    this.worker = null;
+    this.busy = false;
+  }
 
-    const locale = document.documentElement.lang || "en";
-    const i18nData = {
-      ja: {
-        copyPattern: "パターンをコピー",
-        copied: "コピーしました！",
-        tip: "💡 パターンはコピー済みです。下の RegExp 欄に貼り付け、Dialect で「Ruby」を選んで（初期値は JavaScript）「Check」を押してください。",
-      },
-      en: {
-        copyPattern: "Copy Pattern",
-        copied: "Copied!",
-        tip: '💡 The pattern is copied. Paste it into the RegExp field, choose "Ruby" under Dialect (the default is JavaScript), and press "Check".',
-      },
-    };
+  show(section) {
+    for (const target of [
+      this.progressTarget,
+      this.failureTarget,
+      this.resultTarget,
+    ]) {
+      target.classList.toggle("hidden", target !== section);
+    }
+  }
 
-    const t = i18nData[locale] || i18nData.en;
+  fail(message) {
+    this.busy = false;
+    this.failureTextTarget.textContent = message;
+    this.show(this.failureTarget);
+  }
 
-    modal.innerHTML = `
-      <div class="bg-gray-800 rounded-lg shadow-xl w-[95vw] sm:w-[85vw] md:w-[75vw] lg:w-[70vw] h-[90vh] sm:h-[88vh] md:h-[86vh] lg:h-[85vh] flex flex-col p-3 sm:p-4">
-        <div class="flex justify-between items-center mb-3 sm:mb-4">
-          <h2 class="text-lg sm:text-xl font-bold text-white">ReDoS Checker - recheck Playground</h2>
-          <button onclick="document.getElementById('recheck-modal').remove()" class="text-gray-400 hover:text-white text-xl sm:text-2xl leading-none">&times;</button>
-        </div>
-        
-        <div class="flex-1 border border-gray-700 rounded overflow-hidden bg-white">
-          <iframe id="recheck-iframe" class="w-full h-full" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe>
-        </div>
-        
-        <div class="mt-2 sm:mt-3 pt-3 border-t border-gray-700 flex items-center justify-between gap-3">
-          <p class="text-xs text-gray-400 flex-1">${t.tip}</p>
-          <button id="copy-pattern-btn" class="px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium rounded transition-colors flex items-center gap-1.5 whitespace-nowrap">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-            </svg>
-            <span class="copy-text">${t.copyPattern}</span>
-            <span class="copied-text hidden">${t.copied}</span>
-          </button>
-        </div>
-      </div>
-    `;
+  render(diagnostics, run) {
+    const { status, complexity, attack, hotspot, error } = diagnostics;
+    const messages = this.messagesValue;
 
-    const copyBtn = modal.querySelector("#copy-pattern-btn");
-    copyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(wrappedPattern);
-        this.showCopied(copyBtn);
-      } catch (err) {
-        console.error("Failed to copy pattern:", err);
-        alert("Failed to copy pattern");
+    this.statusTarget.textContent = messages[status] || status;
+    this.statusTarget.dataset.status = status;
+    this.detailTarget.textContent =
+      complexity?.summary || error?.message || error?.kind || "";
+
+    this.attackSectionTarget.classList.toggle("hidden", !attack);
+    this.hotspotSectionTarget.classList.toggle("hidden", !hotspot?.length);
+    this.rubyTarget.classList.toggle("hidden", !attack);
+    if (attack) this.attackTarget.textContent = attack.pattern;
+    if (hotspot?.length) this.renderHotspot(hotspot);
+    this.show(this.resultTarget);
+
+    if (attack) this.verify(attack.string, run);
+  }
+
+  // Positions are code point offsets into the pattern.
+  renderHotspot(hotspot) {
+    const characters = Array.from(this.pattern);
+    const hot = new Set();
+    for (const { start, end } of hotspot) {
+      for (let index = start; index < end; index++) hot.add(index);
+    }
+
+    this.hotspotTarget.replaceChildren(
+      ...characters.map((character, index) => {
+        const node = document.createElement(hot.has(index) ? "mark" : "span");
+        node.textContent = character;
+        if (hot.has(index)) node.className = "bg-red-400/40 text-white";
+        return node;
+      }),
+    );
+  }
+
+  async verify(attackString, run) {
+    const messages = this.messagesValue;
+    this.rubyTextTarget.textContent = messages.rubyRunning;
+
+    let message = messages.rubyFailed;
+    try {
+      // recheck reports an array of units for strings it cannot express.
+      if (typeof attackString === "string") {
+        const response = await fetch(this.verifyUrlValue, {
+          method: "POST",
+          headers: {
+            "X-CSRF-Token":
+              document.querySelector('meta[name="csrf-token"]')?.content || "",
+          },
+          // A form body: the Rails app in WASM does not parse JSON requests.
+          body: new URLSearchParams({
+            regular_expression: this.pattern,
+            options: this.options,
+            attack_string: attackString,
+          }),
+        });
+        const body = await response.json();
+        if (body.status === "completed") {
+          message = messages.rubyCompleted
+            .replace("%{length}", body.length.toLocaleString())
+            .replace(
+              "%{ms}",
+              body.elapsed_ms < 1 ? "<1" : Math.round(body.elapsed_ms),
+            );
+        } else if (body.status === "timed_out") {
+          message = messages.rubyTimedOut;
+        }
       }
-    });
+    } catch (error) {
+      console.warn("Failed to verify the attack string:", error);
+    }
 
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) {
-        modal.remove();
-      }
-    });
-
-    return modal;
+    if (this.run === run) this.rubyTextTarget.textContent = message;
   }
 }

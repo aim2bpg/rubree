@@ -194,6 +194,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // The recheck worker is a static file beside the app, not a Rails route.
+  if (url.pathname.includes("/recheck/")) {
+    event.respondWith(staleWhileRevalidateWasm(event.request));
+    return;
+  }
+
   // Special-case: handle WASM files with a cache-first / stale-while-revalidate strategy.
   // This makes subsequent starts fast while refreshing the binary in background.
   if (url.pathname.endsWith('.wasm') || event.request.destination === 'wasm' || url.pathname.endsWith('/app.wasm')) {

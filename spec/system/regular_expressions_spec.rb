@@ -610,20 +610,71 @@ RSpec.describe "RegularExpressionFlow" do
     end
   end
 
-  describe "ReDoS check hand-off" do
-    before do
-      visit root_path
-      page.execute_script("navigator.clipboard.writeText = (text) => { window.copied = text; return Promise.resolve(); };")
+  describe "ReDoS check" do
+    before { visit root_path }
+
+    def check(pattern, options: nil)
+      fill_in 'regular_expression_expression', with: pattern
+      fill_in 'regular_expression_options', with: options if options
+      find('[data-action="recheck#open"]').click
     end
 
-    it "copies the pattern as a literal with its options and says to choose Ruby" do
-      fill_in 'regular_expression_expression', with: '/users/\\d+'
-      fill_in 'regular_expression_options', with: 'mix'
-      find('[data-action="click->recheck#openPlayground"]').click
+    it "shows the verdict, the attack string and how long this Ruby takes" do
+      check '^(a|a)*$'
 
-      expect(page).to have_css('#recheck-modal', text: 'Dialect')
-      expect(page).to have_css('#recheck-modal', text: 'Ruby')
-      expect(page.evaluate_script('window.copied')).to eq('//users/\\d+/imx')
+      within('#recheck-modal') do
+        expect(page).to have_text('Vulnerable', wait: 30)
+        expect(page).to have_text('exponential')
+        expect(page).to have_text('"a" * 31')
+        expect(page).to have_css('mark', text: 'a')
+        expect(page).to have_text(/handled the attack string \(\d+ characters\) in <?\d+ ms/, wait: 10)
+      end
+    end
+
+    it "says when this Ruby cannot finish the attack string" do
+      check '(a)\\1*$'
+
+      within('#recheck-modal') do
+        expect(page).to have_text('did not finish within 1 second', wait: 30)
+      end
+    end
+
+    it "shows a safe pattern without an attack string, with its options in the literal" do
+      check '/users/\\d+', options: 'mix'
+
+      within('#recheck-modal') do
+        expect(page).to have_text('//users/\\d+/imx')
+        expect(page).to have_text('Safe', wait: 30)
+        expect(page).to have_no_text('Attack string')
+      end
+    end
+
+    it "reports syntax recheck does not support as unknown" do
+      check '/\\*(?~\\*/)*\\*/'
+
+      within('#recheck-modal') do
+        expect(page).to have_text('Unknown', wait: 30)
+      end
+    end
+
+    it "says when the checker cannot be loaded" do
+      page.execute_script("window.Worker = class { constructor() { throw new Error('blocked worker'); } };")
+      check '^a$'
+
+      within('#recheck-modal') do
+        expect(page).to have_css('[role="alert"]', text: 'blocked worker')
+        expect(page).to have_link('Open the recheck Playground')
+      end
+    end
+
+    it "closes and checks the next pattern" do
+      check '^\\d+$'
+      within('#recheck-modal') { expect(page).to have_text('Safe', wait: 30) }
+      find('#recheck-modal [aria-label="Close"]').click
+      expect(page).to have_no_css('#recheck-modal')
+
+      check '^(a|a)*$'
+      within('#recheck-modal') { expect(page).to have_text('Vulnerable', wait: 30) }
     end
   end
 

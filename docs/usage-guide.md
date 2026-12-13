@@ -194,24 +194,26 @@ Clicking an example loads it directly into the editor.
 
 ![ReDoS check](screenshots/features/gif_redos.gif)
 
-Click the magnifying glass icon next to "Options:" to open the
-[recheck Playground](https://makenowjust-labs.github.io/recheck/) in a dialog.
-recheck detects ReDoS (Regular Expression Denial of Service) vulnerabilities.
+Click the magnifying glass icon next to "Options:" to check the pattern for
+ReDoS (Regular Expression Denial of Service). The check runs in your browser
+with [recheck](https://makenowjust-labs.github.io/recheck/), which is
+downloaded the first time you use it (about 1 MB).
 
-Rubree copies your pattern as `/pattern/flags` when the dialog opens. The
-Playground cannot receive it directly, so:
+The dialog shows:
 
-1. Paste it into the **RegExp** field.
-2. Choose **Ruby** under **Dialect** (the default is JavaScript).
-3. Press **Check**.
+- **recheck says**: `Safe`, `Vulnerable` or `Unknown` (syntax it does not support)
+- **Attack string** and **Hotspot**, for a vulnerable pattern
+- **On Ruby x.y.z**: how long Rubree's own Ruby takes on that attack string
+
+recheck does not see the memoization of Ruby 3.2 and later, so a pattern it
+reports as vulnerable can still be fast on this Ruby.
 
 **Try a vulnerable pattern:**
 
-- Pattern: `(a+)+b`
-- Test: `aaaaaaaaaaaaaaaaaaaac`
+- Pattern: `(a)\1*$`
 
-**What to verify:** After the three steps above, recheck reports `vulnerable`
-or `safe`.
+**What to verify:** recheck says `Vulnerable`, and Ruby does not finish within
+1 second. With `^(a|a)*$`, recheck also says `Vulnerable` but Ruby is fast.
 
 ---
 
@@ -254,7 +256,7 @@ Use the assets above as expected-state reference when verifying a WASM build man
 | 7   | Railroad diagram modal (🔍)           | `features/diagram_modal.png`            |
 | 8   | Substitution with named backreference | `features/gif_substitution.gif`         |
 | 9   | Ruby code snippet (Show / copy)       | `features/gif_snippet.gif`              |
-| 10  | ReDoS check opens recheck Playground  | `features/gif_redos.gif`                |
+| 10  | ReDoS check shows a verdict           | `features/gif_redos.gif`                |
 | 11  | Permalink copied to clipboard         | `features/gif_permalink.gif`            |
 | 12  | Quick reference section visible       | `features/gif_quickref.gif`             |
 

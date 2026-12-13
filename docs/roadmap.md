@@ -12,7 +12,7 @@
 - [x] **Ruby Code Snippet Generation**: Automatically generates Ruby code snippets for testing regex patterns.
 - [x] **Web Interface for Regex Testing**: Interactive web UI to test and visualize regular expressions in real-time.
 - [x] **Permalink / Shareable URL generation**: Create shareable URLs that encode the editor state (regex, sample text, and options) for easy reproduction.
-- [x] **ReDoS Check Integration**: Check regular expressions for ReDoS vulnerabilities via embedded recheck Playground with one-click pattern copying. ([#306](https://github.com/aim2bpg/rubree/issues/306))
+- [x] **ReDoS Check Integration**: Check regular expressions for ReDoS vulnerabilities in the browser with recheck, and time the attack string on the bundled Ruby. ([#306](https://github.com/aim2bpg/rubree/issues/306))
 - [ ] **Matching Process Visualization**: Show how a pattern is matched step by step, including backtracking, like the regex101 debugger. Ruby does not expose these steps today; [Naraku](https://github.com/makenowjust/naraku), a Ruby-dedicated regular expression engine in development, is worth watching.
 
 ---
