@@ -1,14 +1,11 @@
 import { Controller } from "@hotwired/stimulus";
 
+// Carries the editor over a language switch. Session storage stays in the tab,
+// so what was typed does not end up in the URL or in the browser history.
+const SWITCH_KEY = "rubree:locale-switch";
+
 export default class extends Controller {
-  static targets = [
-    "button",
-    "pattern",
-    "test",
-    "options",
-    "substitution",
-    "escapes",
-  ];
+  static targets = ["button"];
 
   connect() {
     // Only the form instance restores state; the share button and the locale
@@ -19,7 +16,11 @@ export default class extends Controller {
     // fragment, so the page is not reloaded.
     this.boundLoadFromUrl = this.loadFromUrl.bind(this);
     window.addEventListener("hashchange", this.boundLoadFromUrl);
-    this.loadFromUrl();
+
+    // What was on screen is newer than the link the page was opened with.
+    const carried = this.takeCarriedData();
+    if (carried) this.applyData(carried);
+    else this.loadFromUrl();
   }
 
   disconnect() {
@@ -50,91 +51,94 @@ export default class extends Controller {
       const decoded = new TextDecoder().decode(bytes);
       const data = JSON.parse(decoded);
 
-      // Map short keys to full names
-      const mapping = {
-        r: "pattern",
-        t: "test",
-        o: "options",
-        s: "substitution",
-        e: "escapes",
-      };
-      const fullData = {};
-      for (const [key, value] of Object.entries(data)) {
-        fullData[mapping[key] || key] = value;
-      }
-
-      // Find form fields by ID if targets not available
-      const patternField = this.hasPatternTarget
-        ? this.patternTarget
-        : document.getElementById("regular_expression_expression");
-      const testField = this.hasTestTarget
-        ? this.testTarget
-        : document.getElementById("regular_expression_test_string");
-      const optionsField = this.hasOptionsTarget
-        ? this.optionsTarget
-        : document.getElementById("regular_expression_options");
-      const substitutionField = this.hasSubstitutionTarget
-        ? this.substitutionTarget
-        : document.getElementById("regular_expression_substitution");
-
-      // Empty the fields the link does not carry, so nothing is left over from
-      // what was on screen before.
-      if (patternField) patternField.value = fullData.pattern || "";
-      if (testField) testField.value = fullData.test || "";
-      if (optionsField) optionsField.value = fullData.options || "";
-      if (substitutionField) {
-        substitutionField.value = fullData.substitution || "";
-      }
-      const escapesField = document.getElementById(
-        "regular_expression_interpret_escapes",
-      );
-      if (escapesField) escapesField.checked = Boolean(fullData.escapes);
-
-      // Trigger form submission
-      const form = document.querySelector(
-        'form[data-controller*="regexp-form"]',
-      );
-      if (form?.requestSubmit) {
-        setTimeout(() => form.requestSubmit(), 100);
-      }
+      this.applyData(data);
     } catch (e) {
       console.error("Failed to load permalink:", e);
+    }
+  }
+
+  applyData(data) {
+    // Map short keys to full names
+    const mapping = {
+      r: "pattern",
+      t: "test",
+      o: "options",
+      s: "substitution",
+      e: "escapes",
+    };
+    const fullData = {};
+    for (const [key, value] of Object.entries(data)) {
+      fullData[mapping[key] || key] = value;
+    }
+
+    // Empty the fields the data does not carry, so nothing is left over from
+    // what was on screen before.
+    const fields = this.fields();
+    if (fields.pattern) fields.pattern.value = fullData.pattern || "";
+    if (fields.test) fields.test.value = fullData.test || "";
+    if (fields.options) fields.options.value = fullData.options || "";
+    if (fields.substitution) {
+      fields.substitution.value = fullData.substitution || "";
+    }
+    if (fields.escapes) fields.escapes.checked = Boolean(fullData.escapes);
+
+    // Trigger form submission
+    const form = document.querySelector('form[data-controller*="regexp-form"]');
+    if (form?.requestSubmit) {
+      setTimeout(() => form.requestSubmit(), 100);
+    }
+  }
+
+  // The share button and the locale link use this controller outside the form,
+  // so the fields are looked up by id.
+  fields() {
+    const byId = (id) => document.getElementById(id);
+    return {
+      pattern: byId("regular_expression_expression"),
+      test: byId("regular_expression_test_string"),
+      options: byId("regular_expression_options"),
+      substitution: byId("regular_expression_substitution"),
+      escapes: byId("regular_expression_interpret_escapes"),
+    };
+  }
+
+  collectData() {
+    const fields = this.fields();
+    const data = {};
+    if (fields.pattern?.value) data.r = fields.pattern.value;
+    if (fields.test?.value) data.t = fields.test.value;
+    if (fields.options?.value) data.o = fields.options.value;
+    if (fields.substitution?.value) data.s = fields.substitution.value;
+    if (fields.escapes?.checked) data.e = 1;
+    return data;
+  }
+
+  takeCarriedData() {
+    try {
+      const saved = sessionStorage.getItem(SWITCH_KEY);
+      sessionStorage.removeItem(SWITCH_KEY);
+      return saved ? JSON.parse(saved) : null;
+    } catch (e) {
+      console.error("Failed to restore the editor:", e);
+      return null;
     }
   }
 
   share(event) {
     event.preventDefault();
 
-    // Find form fields by ID if targets not available
-    const patternField = this.hasPatternTarget
-      ? this.patternTarget
-      : document.getElementById("regular_expression_expression");
-    const testField = this.hasTestTarget
-      ? this.testTarget
-      : document.getElementById("regular_expression_test_string");
-    const optionsField = this.hasOptionsTarget
-      ? this.optionsTarget
-      : document.getElementById("regular_expression_options");
-    const substitutionField = this.hasSubstitutionTarget
-      ? this.substitutionTarget
-      : document.getElementById("regular_expression_substitution");
-
-    const data = {};
-    if (patternField?.value) data.r = patternField.value;
-    if (testField?.value) data.t = testField.value;
-    if (optionsField?.value) data.o = optionsField.value;
-    if (substitutionField?.value) data.s = substitutionField.value;
-    if (
-      document.getElementById("regular_expression_interpret_escapes")?.checked
-    )
-      data.e = 1;
+    const data = this.collectData();
 
     if (Object.keys(data).length === 0) return;
 
     try {
       const json = JSON.stringify(data);
       const bytes = new TextEncoder().encode(json);
-      const binary = String.fromCharCode(...bytes);
+      // In chunks: spreading a long input into one call overflows the stack.
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
       const base64 = btoa(binary);
       const urlSafe = base64
         .replace(/\+/g, "-")
@@ -153,8 +157,20 @@ export default class extends Controller {
     }
   }
 
-  // The server builds the locale link and never sees the fragment.
-  keepFragment(event) {
+  // The server builds the locale link and never sees the fragment or the form.
+  keepState(event) {
+    // A modified click opens another tab; this one must not restore later.
+    const opensHere =
+      event.button === 0 &&
+      !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+    if (opensHere) {
+      try {
+        sessionStorage.setItem(SWITCH_KEY, JSON.stringify(this.collectData()));
+      } catch (e) {
+        console.error("Failed to keep the editor:", e);
+      }
+    }
+
     const link = event.currentTarget;
     const url = new URL(link.href);
     url.hash = window.location.hash;
