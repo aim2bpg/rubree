@@ -51,12 +51,17 @@ class RegularExpression
     !unready? && !regexp.nil? && regexp.names.any?
   end
 
-  # One entry per match, so that the position is the match number. A group that
-  # did not take part in a match stays as nil.
+  # One entry per match, so that the position is the match number. Each entry
+  # lists [name, value] for every group in pattern order: MatchData#named_captures
+  # keeps a single value per name, so it would hide groups that share one. A group
+  # that did not take part in a match stays as nil.
   def named_capture_groups
     return [] unless named_groups?
 
-    scan_matches.map(&:named_captures)
+    # Names come from #names: the keys of #named_captures are BINARY for non-ASCII.
+    numbers_by_name = regexp.names.zip(regexp.named_captures.values)
+    groups = numbers_by_name.flat_map { |name, numbers| numbers.map { |number| [ number, name ] } }.sort
+    scan_matches.map { |match| groups.map { |number, name| [ name, match[number] ] } }
   end
 
   def capture_groups
@@ -68,7 +73,7 @@ class RegularExpression
   def display_captures
     return [] if unready? || regexp.nil?
 
-    captures = regexp.names.any? ? named_capture_groups : capture_groups
+    captures = regexp.names.any? ? scan_matches.map(&:named_captures) : capture_groups
     captures.flatten.map do |capture|
       if capture.is_a?(String)
         "<mark class=\"bg-green-300 p-0.5 rounded-xs text-green-900\">#{capture}</mark>"

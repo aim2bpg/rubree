@@ -98,7 +98,7 @@ RSpec.describe RegularExpression do
       let(:regex) { described_class.new(regular_expression: '(?<word>hello)', test_string: 'hello world hello') }
 
       it 'returns the named captures correctly' do
-        expect(regex.named_capture_groups).to eq([{ 'word' => 'hello' }, { 'word' => 'hello' }])
+        expect(regex.named_capture_groups).to eq([[%w[word hello]], [%w[word hello]]])
       end
     end
 
@@ -114,7 +114,7 @@ RSpec.describe RegularExpression do
       let(:regex) { described_class.new(regular_expression: '(?<あ>hello)', test_string: 'hello') }
 
       it 'returns the captures without errors' do
-        expect(regex.named_capture_groups).to eq([{ 'あ' => 'hello' }])
+        expect(regex.named_capture_groups).to eq([[%w[あ hello]]])
         expect(regex.errors[:diagram]).to be_empty
       end
     end
@@ -149,7 +149,25 @@ RSpec.describe RegularExpression do
     end
 
     it 'keeps matches in which every group is empty' do
-      expect(expression('(?<n>\\d)?x', 'x 1x').named_capture_groups).to eq([{ 'n' => nil }, { 'n' => '1' }])
+      expect(expression('(?<n>\\d)?x', 'x 1x').named_capture_groups).to eq([[['n', nil]], [%w[n 1]]])
+    end
+  end
+
+  describe 'a group name used more than once' do
+    def groups(pattern, test_string)
+      described_class.new(regular_expression: pattern, test_string: test_string).named_capture_groups
+    end
+
+    it 'lists every group, not only the last one' do
+      expect(groups('(?<a>x)(?<a>y)', 'xy')).to eq([[%w[a x], %w[a y]]])
+    end
+
+    it 'keeps the order of the groups in the pattern' do
+      expect(groups('(?<a>1)(?<b>2)(?<a>3)', '123')).to eq([[%w[a 1], %w[b 2], %w[a 3]]])
+    end
+
+    it 'shows the alternative that did not take part as nil' do
+      expect(groups('(?<a>x)|(?<a>y)', 'xy')).to eq([[['a', 'x'], ['a', nil]], [['a', nil], ['a', 'y']]])
     end
   end
 
@@ -176,7 +194,7 @@ RSpec.describe RegularExpression do
       let(:regex) { described_class.new(regular_expression: '(?<word>hello)', test_string: 'hello world hello') }
 
       it 'returns named captures' do
-        expect(regex.named_capture_groups).to eq([{ 'word' => 'hello' }, { 'word' => 'hello' }])
+        expect(regex.named_capture_groups).to eq([[%w[word hello]], [%w[word hello]]])
       end
     end
 
