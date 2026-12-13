@@ -66,15 +66,17 @@ RSpec.describe "RegularExpressionFlow" do
       find('textarea#regular_expression_test_string').set('foo')
       page.execute_script("document.querySelector('form[data-controller=\\\"regexp-form\\\"]') && document.querySelector('form[data-controller=\\\"regexp-form\\\"]').requestSubmit()")
 
-      # Now toggle locale (link merges current params so the same pattern/test are kept)
+      expect(page).to have_css('turbo-frame#regexp mark', text: 'foo')
+
       first('[data-test="locale-toggle"]').click
 
       # The locale toggle reloads the page; assert global header label changed to Japanese
       expect(page).to have_text(I18n.t('regular_expressions.header.lang_label', locale: :ja))
 
-      # The results frame may be re-rendered without preserving the in-frame state
+      # The editor is restored and the result is rendered again, now in Japanese
       within('turbo-frame#regexp') do
-        expect(page).to have_text(I18n.t('regular_expressions.results.test_result_placeholder', locale: :ja), wait: 5)
+        expect(page).to have_css('mark', text: 'foo', wait: 5)
+        expect(page).to have_text(I18n.t('regular_expressions.results.match_result_label', locale: :ja))
       end
     end
   end
@@ -597,6 +599,54 @@ RSpec.describe "RegularExpressionFlow" do
       fill_in 'regular_expression_substitution', with: '\\k<b>'
 
       expect(page).to have_text('undefined group name reference: b')
+    end
+  end
+
+  describe "Switching the language" do
+    def switch_language
+      find('[data-test="locale-toggle"]').click
+      expect(page).to have_text('テスト文字列')
+    end
+
+    it "keeps what was typed without putting it in the URL" do
+      visit root_path
+      fill_in 'regular_expression_expression', with: '(o+)'
+      fill_in 'regular_expression_test_string', with: 'foo'
+      fill_in 'regular_expression_options', with: 'i'
+      fill_in 'regular_expression_substitution', with: '0'
+      check 'regular_expression_interpret_escapes'
+      switch_language
+
+      expect(page).to have_field('regular_expression_expression', with: '(o+)')
+      expect(page).to have_field('regular_expression_test_string', with: 'foo')
+      expect(page).to have_field('regular_expression_options', with: 'i')
+      expect(page).to have_field('regular_expression_substitution', with: '0')
+      expect(page).to have_checked_field('regular_expression_interpret_escapes')
+      expect(page).to have_css('mark.bg-green-300', text: '0')
+      expect(page.current_url).not_to include('foo', '#p=')
+    end
+
+    it "prefers what was typed over the permalink the page was opened with" do
+      data = Base64.urlsafe_encode64({ r: 'a', t: 'before' }.to_json, padding: false)
+      visit "#{root_path}#p=#{data}"
+      expect(page).to have_field('regular_expression_test_string', with: 'before')
+      fill_in 'regular_expression_test_string', with: 'after'
+      switch_language
+
+      expect(page).to have_field('regular_expression_test_string', with: 'after')
+    end
+  end
+
+  describe "Sharing a long test string" do
+    it "copies a link" do
+      visit root_path
+      page.execute_script(<<~JS)
+        navigator.clipboard.writeText = (text) => { window.sharedLink = text; return Promise.resolve(); };
+        document.getElementById('regular_expression_test_string').value = 'a'.repeat(300000);
+      JS
+      find('[data-action="click->permalink#share"]').click
+
+      expect(page.evaluate_script('window.sharedLink?.length || 0')).to be > 400_000
     end
   end
 
