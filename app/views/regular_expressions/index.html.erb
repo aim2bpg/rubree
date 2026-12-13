@@ -2,7 +2,7 @@
   <%= render "form" %>
 
   <% recheck_messages = %i[loading checking load_failed safe vulnerable unknown ruby_running ruby_completed ruby_timed_out ruby_failed].index_with { |key| t("regular_expressions.redos.#{key}") }.transform_keys { |key| key.to_s.camelize(:lower) } %>
-  <div class="relative" data-controller="recheck" data-recheck-verify-url-value="<%= redos_verification_path %>" data-recheck-messages-value="<%= recheck_messages.to_json %>">
+  <div class="relative" data-controller="recheck" data-action="input@document->recheck#schedule" data-recheck-verify-url-value="<%= redos_verification_path %>" data-recheck-messages-value="<%= recheck_messages.to_json %>">
     <div id="loading-overlay" class="loading-overlay hidden">
       <div class="loading-spinner"></div>
     </div>

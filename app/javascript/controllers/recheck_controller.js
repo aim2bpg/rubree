@@ -4,21 +4,29 @@ import { Controller } from "@hotwired/stimulus";
 // reported attack string on its own Ruby, which knows optimizations recheck
 // does not model.
 //
+// While the ReDoS tab is open, the pattern is checked once typing pauses.
 // The panel is inside the results frame, which is replaced on every input, so
 // the chosen tab and the last check are kept here and painted back.
+// Long enough that a slow attack string, which blocks the app for a second,
+// is not run between two keystrokes.
+const PAUSE_MS = 800;
+
 export default class extends Controller {
   static targets = [
     "tab",
     "panel",
+    "diagramBox",
+    "content",
+    "box",
     "empty",
-    "idle",
     "checked",
-    "literal",
     "progress",
     "progressText",
     "failure",
     "failureText",
     "result",
+    "unreadable",
+    "verdictSection",
     "status",
     "detail",
     "attackSection",
@@ -27,6 +35,7 @@ export default class extends Controller {
     "hotspot",
     "ruby",
     "rubyText",
+    "rubyNote",
   ];
 
   static values = {
@@ -40,22 +49,45 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.unschedule();
     this.stopWorker();
   }
 
+  // Also covers values set without typing, such as an applied example.
   panelTargetConnected() {
+    this.schedule();
     this.paint();
   }
 
   select({ params: { name } }) {
     this.selected = name;
-    // Opening the tab checks a pattern that has not been checked yet.
-    const input = this.input();
-    if (name === "redos" && input.pattern && this.state?.key !== input.key) {
-      this.check();
-    } else {
-      this.paint();
-    }
+    // Opening the tab does not wait for a pause.
+    if (name === "redos" && this.needsCheck()) this.check();
+    else this.paint();
+  }
+
+  // Runs on every input anywhere on the page.
+  schedule() {
+    if (this.selected !== "redos" || !this.needsCheck()) return;
+
+    const { key } = this.input();
+    if (this.pendingKey === key) return;
+
+    this.unschedule();
+    this.pendingKey = key;
+    this.timer = setTimeout(() => this.check(), PAUSE_MS);
+    this.paint();
+  }
+
+  unschedule() {
+    clearTimeout(this.timer);
+    this.pendingKey = null;
+  }
+
+  needsCheck() {
+    const { pattern, key } = this.input();
+    if (!pattern) return false;
+    return this.state?.key !== key || this.state.phase === "failure";
   }
 
   // Left and right arrow keys move between the tabs.
@@ -71,20 +103,15 @@ export default class extends Controller {
     next.click();
   }
 
-  cancel() {
-    this.stopWorker();
-    this.state = null;
-    this.paint();
-  }
-
   // The Playground takes no input from outside, so have the pattern ready.
   copy() {
     navigator.clipboard
-      ?.writeText(this.state.literal)
+      ?.writeText(this.shownLiteral)
       .catch((error) => console.warn("Failed to copy pattern:", error));
   }
 
   check() {
+    this.unschedule();
     const input = this.input();
     if (!input.pattern) return;
 
@@ -94,7 +121,7 @@ export default class extends Controller {
     const state = {
       ...input,
       phase: "progress",
-      message: this.worker
+      message: this.loaded
         ? this.messagesValue.checking
         : this.messagesValue.loading,
     };
@@ -116,6 +143,7 @@ export default class extends Controller {
     this.worker.onmessage = ({ data }) => {
       if (this.state !== state) return;
       this.busy = false;
+      this.loaded = true;
       if (data.error) this.fail(state, data.error);
       else this.finish(state, data.diagnostics);
     };
@@ -152,6 +180,13 @@ export default class extends Controller {
   }
 
   finish(state, diagnostics) {
+    // The pattern changed meanwhile: do not run an attack string nobody wants.
+    if (state.key !== this.input().key) {
+      this.state = null;
+      return;
+    }
+
+    this.last = state;
     state.phase = "result";
     state.diagnostics = diagnostics;
     if (diagnostics.attack) state.ruby = this.messagesValue.rubyRunning;
@@ -166,46 +201,70 @@ export default class extends Controller {
       tab.setAttribute("aria-selected", selected);
       tab.tabIndex = selected ? 0 : -1;
     }
+    // Keep the box as tall as the diagram, so switching tabs does not jump.
+    if (this.hasDiagramBoxTarget && this.diagramBoxTarget.offsetHeight) {
+      this.diagramHeight = this.diagramBoxTarget.offsetHeight;
+    }
     for (const panel of this.panelTargets) {
       panel.classList.toggle("hidden", panel.dataset.name !== this.selected);
     }
     if (!this.hasResultTarget) return;
 
     const { pattern, key } = this.input();
-    const state = this.state?.key === key ? this.state : null;
-    const view = !pattern ? "empty" : state?.phase || "idle";
+    const fresh = this.state?.key === key ? this.state : null;
+    const done = fresh && fresh.phase !== "progress";
+    const failed = fresh?.phase === "failure";
+    // Until the new result arrives, the previous one stays, dimmed.
+    const shown = !pattern || failed ? null : done ? fresh : this.last;
 
-    this.emptyTarget.classList.toggle("hidden", view !== "empty");
-    this.idleTarget.classList.toggle("hidden", view !== "idle");
+    this.emptyTarget.classList.toggle("hidden", Boolean(pattern));
+    this.contentTarget.classList.toggle("hidden", !pattern);
+    this.boxTarget.style.minHeight = `${this.diagramHeight || 0}px`;
+    this.progressTarget.classList.toggle("hidden", !pattern || Boolean(done));
+    this.failureTarget.classList.toggle("hidden", !failed);
+    this.resultTarget.classList.toggle("hidden", !shown);
+    this.resultTarget.classList.toggle("opacity-50", shown !== fresh);
     for (const element of this.checkedTargets) {
-      element.classList.toggle("hidden", !state);
+      element.classList.toggle("hidden", !shown && !failed);
     }
-    this.progressTarget.classList.toggle("hidden", view !== "progress");
-    this.failureTarget.classList.toggle("hidden", view !== "failure");
-    this.resultTarget.classList.toggle("hidden", view !== "result");
-    if (!state) return;
 
-    this.literalTarget.textContent = state.literal;
-    if (view === "progress")
-      this.progressTextTarget.textContent = state.message;
-    if (view === "failure") this.failureTextTarget.textContent = state.message;
-    if (view === "result") this.paintResult(state);
+    this.progressTextTarget.textContent =
+      fresh?.message || this.messagesValue.checking;
+    if (failed) this.failureTextTarget.textContent = fresh.message;
+    if (shown || failed) {
+      this.shownLiteral = (shown || fresh).literal;
+    }
+    if (shown) this.paintResult(shown);
   }
 
   paintResult(state) {
     const { status, complexity, attack, hotspot, error } = state.diagnostics;
+    // recheck cannot parse it: usually a pattern that is still being typed.
+    const unreadable = status === "unknown" && error?.kind === "invalid";
 
+    this.unreadableTarget.classList.toggle("hidden", !unreadable);
+    this.verdictSectionTarget.classList.toggle("hidden", unreadable);
     this.statusTarget.textContent = this.messagesValue[status] || status;
     this.statusTarget.dataset.status = status;
     this.detailTarget.textContent =
       complexity?.summary || error?.message || error?.kind || "";
 
-    this.attackSectionTarget.classList.toggle("hidden", !attack);
-    this.hotspotSectionTarget.classList.toggle("hidden", !hotspot?.length);
-    this.rubyTarget.classList.toggle("hidden", !attack);
+    const hide = (elements, hidden) => {
+      for (const element of elements)
+        element.classList.toggle("hidden", hidden);
+    };
+    hide(this.attackSectionTargets, !attack);
+    hide(this.hotspotSectionTargets, !hotspot?.length);
+    hide(this.rubyTargets, !attack);
     if (attack) {
       this.attackTarget.textContent = attack.pattern;
       this.rubyTextTarget.textContent = state.ruby;
+      this.rubyTextTarget.dataset.status = state.rubyStatus || "running";
+      // Only a fast run can seem to contradict recheck.
+      this.rubyNoteTarget.classList.toggle(
+        "hidden",
+        state.rubyStatus !== "completed",
+      );
     }
     if (hotspot?.length) this.paintHotspot(state.pattern, hotspot);
   }
@@ -248,6 +307,7 @@ export default class extends Controller {
         });
         const body = await response.json();
         if (body.status === "completed") {
+          state.rubyStatus = body.status;
           message = messages.rubyCompleted
             .replace("%{length}", body.length.toLocaleString())
             .replace(
@@ -255,6 +315,7 @@ export default class extends Controller {
               body.elapsed_ms < 1 ? "<1" : Math.round(body.elapsed_ms),
             );
         } else if (body.status === "timed_out") {
+          state.rubyStatus = body.status;
           message = messages.rubyTimedOut;
         }
       }

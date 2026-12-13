@@ -1,51 +1,48 @@
-<div class="space-y-3 text-sm">
-  <p data-recheck-target="empty" class="text-gray-500 text-center py-6"><%= t("regular_expressions.redos.empty") %></p>
+<p data-recheck-target="empty" class="text-gray-500 m-auto text-center"><%= t("regular_expressions.redos.empty") %></p>
 
-  <div data-recheck-target="idle" class="hidden text-center py-6">
-    <button type="button" data-action="recheck#check" class="px-3 py-1.5 rounded bg-blue-500 hover:bg-blue-600 text-white font-medium"><%= t("regular_expressions.redos.check") %></button>
-  </div>
-
-  <div data-recheck-target="checked" class="hidden">
-    <code data-recheck-target="literal" class="block break-all rounded bg-gray-800 border border-gray-700 p-2 font-mono"></code>
-  </div>
-
-  <div data-recheck-target="progress" role="status" class="hidden flex items-center justify-between gap-3">
-    <p data-recheck-target="progressText" class="text-gray-300"></p>
-    <button type="button" data-action="recheck#cancel" class="px-3 py-1 rounded bg-gray-700 hover:bg-gray-600 shrink-0"><%= t("regular_expressions.redos.cancel") %></button>
-  </div>
-
-  <div data-recheck-target="failure" role="alert" class="hidden text-red-300">
-    <p data-recheck-target="failureText"></p>
-  </div>
-
-  <div data-recheck-target="result" class="hidden space-y-3">
-    <div>
-      <h3 class="font-bold text-gray-400"><%= t("regular_expressions.redos.verdict") %></h3>
-      <p>
-        <strong data-recheck-target="status" class="data-[status=vulnerable]:text-red-400 data-[status=safe]:text-green-400 data-[status=unknown]:text-yellow-300"></strong>
-        <span data-recheck-target="detail" class="ml-2 text-gray-300 break-all"></span>
-      </p>
-    </div>
-    <div data-recheck-target="attackSection">
-      <h3 class="font-bold text-gray-400"><%= t("regular_expressions.redos.attack_string") %></h3>
-      <code data-recheck-target="attack" class="block break-all font-mono"></code>
-    </div>
-    <div data-recheck-target="hotspotSection">
-      <h3 class="font-bold text-gray-400"><%= t("regular_expressions.redos.hotspot") %></h3>
-      <code data-recheck-target="hotspot" class="block break-all font-mono"></code>
-    </div>
-    <div data-recheck-target="ruby" class="rounded border border-gray-600 p-3 space-y-1">
-      <h3 class="font-bold text-gray-400"><%= t("regular_expressions.redos.on_this_ruby", version: RUBY_VERSION) %></h3>
-      <p data-recheck-target="rubyText" role="status"></p>
-      <p class="text-xs text-gray-400"><%= t("regular_expressions.redos.ruby_note") %></p>
-    </div>
-  </div>
-
-  <div data-recheck-target="checked" class="hidden border-t border-gray-700 pt-2 text-xs text-gray-400 space-y-1">
-    <p><%= t("regular_expressions.redos.powered_by") %></p>
-    <p>
-      <a href="https://makenowjust-labs.github.io/recheck/playground/" target="_blank" rel="noopener noreferrer" data-action="recheck#copy" class="underline hover:text-white"><%= t("regular_expressions.redos.playground") %></a>
+<div data-recheck-target="content" class="hidden flex flex-col flex-1 space-y-2">
+  <div data-recheck-target="box" class="rounded border border-gray-600 bg-gray-800 p-3 text-sm space-y-2">
+    <p data-recheck-target="progress" role="status" class="hidden text-gray-300">
+      <span data-recheck-target="progressText"></span>
     </p>
-    <p><%= t("regular_expressions.redos.playground_hint") %></p>
+
+    <div data-recheck-target="failure" role="alert" class="hidden text-red-300">
+      <p data-recheck-target="failureText"></p>
+    </div>
+
+    <div data-recheck-target="result" class="hidden">
+    <p data-recheck-target="unreadable" class="hidden text-gray-300"><%= t("regular_expressions.redos.unreadable") %></p>
+
+    <dl data-recheck-target="verdictSection" class="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2">
+      <dt class="text-xs text-gray-400">recheck</dt>
+      <dd>
+        <strong data-recheck-target="status" class="data-[status=vulnerable]:text-red-400 data-[status=safe]:text-green-400 data-[status=unknown]:text-yellow-300"></strong>
+        <span data-recheck-target="detail" class="ml-2 text-gray-400 break-all"></span>
+      </dd>
+
+      <dt data-recheck-target="ruby" class="text-xs text-gray-400 whitespace-nowrap">Ruby <%= RUBY_VERSION %></dt>
+      <dd data-recheck-target="ruby">
+        <p data-recheck-target="rubyText" role="status" class="font-bold data-[status=completed]:text-green-400 data-[status=timed_out]:text-red-400"></p>
+      </dd>
+      <dd data-recheck-target="rubyNote" class="hidden col-span-2 text-xs text-gray-500"><%= t("regular_expressions.redos.ruby_note") %></dd>
+
+      <dd data-recheck-target="attackSection" class="col-span-2 border-t border-gray-700"></dd>
+
+      <dt data-recheck-target="hotspotSection" class="text-xs text-gray-400 whitespace-nowrap"><%= t("regular_expressions.redos.hotspot") %></dt>
+      <dd data-recheck-target="hotspotSection"><code data-recheck-target="hotspot" class="block break-all font-mono"></code></dd>
+
+      <dt data-recheck-target="attackSection" class="text-xs text-gray-400 whitespace-nowrap"><%= t("regular_expressions.redos.attack_string") %></dt>
+      <dd data-recheck-target="attackSection"><code data-recheck-target="attack" class="block break-all font-mono"></code></dd>
+    </dl>
+    </div>
+
+    <div class="flex justify-end">
+      <a data-recheck-target="checked" href="https://makenowjust-labs.github.io/recheck/playground/" target="_blank" rel="noopener noreferrer" data-action="recheck#copy" class="hidden inline-flex items-center gap-1 whitespace-nowrap text-xs text-gray-400 hover:text-white transition">
+        <%= t("regular_expressions.redos.playground") %>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 shrink-0" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14 5h5v5m0-5-8 8M10 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4" />
+        </svg>
+      </a>
+    </div>
   </div>
 </div>
