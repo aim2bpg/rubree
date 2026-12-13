@@ -12,6 +12,7 @@ export default class extends Controller {
     "test",
     "options",
     "substitution",
+    "escapes",
     "modal",
     "modalContent",
     "modalResult",

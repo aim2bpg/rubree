@@ -25,6 +25,7 @@ ja:
       your_test_string: "テスト文字列:"
       substitution: "置換文字列:"
       redos_check_tooltip: "recheck PlaygroundでReDoS脆弱性をチェック"
+      interpret_escapes: "\\n や \\t などを解釈する"
     results:
       railroad_diagram: "レールロード図:"
       railroad_diagram_placeholder: レールロード図がここに表示されます。
@@ -2178,14 +2179,14 @@ ja:
             description: \p{Punct} — 句読点にマッチする。
           8:
             pattern: "[[:space:]]"
-            test: a b\tc\n
+            test: "a b\tc\n"
             result: match
             options: ""
             substitution: ""
             description: "[[:space:]] — 空白文字にマッチする。"
           9:
             pattern: \p{Space}
-            test: a b\tc\n
+            test: "a b\tc\n"
             result: match
             options: ""
             substitution: ""

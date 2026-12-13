@@ -1,7 +1,14 @@
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
-  static targets = ["button", "pattern", "test", "options", "substitution"];
+  static targets = [
+    "button",
+    "pattern",
+    "test",
+    "options",
+    "substitution",
+    "escapes",
+  ];
 
   connect() {
     // Only the form instance restores state; the share button and the locale
@@ -49,6 +56,7 @@ export default class extends Controller {
         t: "test",
         o: "options",
         s: "substitution",
+        e: "escapes",
       };
       const fullData = {};
       for (const [key, value] of Object.entries(data)) {
@@ -77,6 +85,10 @@ export default class extends Controller {
       if (substitutionField) {
         substitutionField.value = fullData.substitution || "";
       }
+      const escapesField = document.getElementById(
+        "regular_expression_interpret_escapes",
+      );
+      if (escapesField) escapesField.checked = Boolean(fullData.escapes);
 
       // Trigger form submission
       const form = document.querySelector(
@@ -112,6 +124,10 @@ export default class extends Controller {
     if (testField?.value) data.t = testField.value;
     if (optionsField?.value) data.o = optionsField.value;
     if (substitutionField?.value) data.s = substitutionField.value;
+    if (
+      document.getElementById("regular_expression_interpret_escapes")?.checked
+    )
+      data.e = 1;
 
     if (Object.keys(data).length === 0) return;
 

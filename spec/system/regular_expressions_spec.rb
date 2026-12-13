@@ -600,6 +600,36 @@ RSpec.describe "RegularExpressionFlow" do
     end
   end
 
+  describe "Escape sequences in the test string" do
+    before { visit root_path }
+
+    let(:checkbox) { 'regular_expression_interpret_escapes' }
+
+    it "takes them literally by default and converts them when asked to" do
+      fill_in 'regular_expression_expression', with: '\\\\n'
+      fill_in 'regular_expression_test_string', with: 'C:\\new'
+      expect(page).to have_css('mark', text: '\\n')
+
+      check checkbox
+      expect(page).to have_text('No matches')
+    end
+
+    it "keeps the choice in a permalink" do
+      data = Base64.urlsafe_encode64({ r: '\\t', t: 'a\\tb', e: 1 }.to_json, padding: false)
+      visit "#{root_path}#p=#{data}"
+
+      expect(page).to have_checked_field(checkbox)
+      expect(page).to have_css('mark', count: 1)
+    end
+
+    it "unchecks the box when an example is applied" do
+      check checkbox
+      find('[data-action*="selectExample"]', match: :first, visible: :all).execute_script('this.click()')
+
+      expect(page).to have_unchecked_field(checkbox)
+    end
+  end
+
   describe "Permalink functionality" do
     before { visit root_path }
 

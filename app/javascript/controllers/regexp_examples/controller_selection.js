@@ -44,6 +44,8 @@ export function selectExample(controller, event) {
   if (patternEl && testEl) {
     patternEl.value = pattern || "";
     testEl.value = test || "";
+    // Examples are written with real tabs and newlines.
+    if (controller.hasEscapesTarget) controller.escapesTarget.checked = false;
     if (controller.hasOptionsTarget)
       controller.optionsTarget.value = options || "";
     if (controller.hasSubstitutionTarget)
@@ -261,6 +263,9 @@ export function tryExample(controller, _event) {
                   patternEl.dispatchEvent(
                     new Event("input", { bubbles: true }),
                   );
+                }
+                if (controller.hasEscapesTarget) {
+                  controller.escapesTarget.checked = false;
                 }
                 if (testEl) {
                   testEl.value = data.test || "";
