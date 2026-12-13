@@ -90,6 +90,9 @@ the WASM deployment locally, see [Development Guide](docs/development.md).
 
 For an annotated walkthrough of every feature, see [Usage Guide](docs/usage-guide.md).
 
+Where Rubree behaves differently from Rubular on purpose, see
+[Differences from Rubular](docs/rubular-differences.md).
+
 ## Browser Compatibility
 
 Rubree currently supports **Chrome** and **Edge** only.

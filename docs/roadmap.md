@@ -80,9 +80,10 @@
 
 ---
 
-**\[1\]**: Simple forms (`*?`, `+?`, `??`, `*+`, `++`, `?+`) are accepted and rendered with a
-"(lazy)" or "(possessive)" comment label in the diagram. Range forms (`{m,M}?`, `{m,M}+`) raise
-an error — the `railroad_diagrams` gem does not support the range + lazy/possessive combination.
+**\[1\]**: Drawn with a "(lazy)" or "(possessive)" label, except that `??` and
+`?+` look like a plain optional item. In Ruby only `{m,M}?`, `{m,}?` and
+`{,M}?` are lazy range forms: `{n}?` makes the repetition optional, and
+`{m,M}+` repeats it again. All of them are drawn that way.
 
 **\[2\]**: As of Ruby 3.1, meta and control sequences are pre-processed to hex escapes when used
 in Regexp literals, so they only appear as `Meta`/`Control` nodes when a `String` or a `Regexp`
