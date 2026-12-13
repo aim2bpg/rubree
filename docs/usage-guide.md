@@ -55,6 +55,12 @@ cache and launch instantly.
 - Execution time shown (e.g. `0.006 ms (avg of 5 runs)`)
 - Match groups panel lists each match with its capture group values
 
+### Escape sequences in the test string
+
+The test string is used as you type it: `\n` is a backslash and the letter
+`n`. Check **Interpret \n, \t, etc.** below the field to turn such sequences
+into a newline, a tab and so on.
+
 ---
 
 ## 3. Capture Groups
@@ -188,18 +194,24 @@ Clicking an example loads it directly into the editor.
 
 ![ReDoS check](screenshots/features/gif_redos.gif)
 
-Click 🔍 (the magnifying glass icon next to "Options:") to open the
-[recheck Playground](https://makenowjust-labs.github.io/recheck/) with the
-current pattern pre-filled. recheck detects ReDoS (Regular Expression Denial of Service)
-vulnerabilities.
+Click the magnifying glass icon next to "Options:" to open the
+[recheck Playground](https://makenowjust-labs.github.io/recheck/) in a dialog.
+recheck detects ReDoS (Regular Expression Denial of Service) vulnerabilities.
+
+Rubree copies your pattern as `/pattern/flags` when the dialog opens. The
+Playground cannot receive it directly, so:
+
+1. Paste it into the **RegExp** field.
+2. Choose **Ruby** under **Dialect** (the default is JavaScript).
+3. Press **Check**.
 
 **Try a vulnerable pattern:**
 
 - Pattern: `(a+)+b`
 - Test: `aaaaaaaaaaaaaaaaaaaac`
 
-**What to verify:** The recheck Playground opens in a new tab with `(a+)+b`
-pre-filled and reports `vulnerable` or `safe`.
+**What to verify:** After the three steps above, recheck reports `vulnerable`
+or `safe`.
 
 ---
 
@@ -211,8 +223,9 @@ Click the **share icon** (↗) in the top-right header to encode the current
 editor state (pattern, test string, options, substitution) into a URL and
 copy it to the clipboard.
 
-The URL uses a URL-safe base64 payload (`?p=<encoded>`). Visiting the link
-restores the exact editor state.
+The data is after `#` in the URL (`#p=<encoded>`). Browsers do not send this
+part to a server. Visiting the link restores the editor, including the escape
+checkbox. Links in the older `?p=` format still work.
 
 ---
 
