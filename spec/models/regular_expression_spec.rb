@@ -120,6 +120,25 @@ RSpec.describe RegularExpression do
     end
   end
 
+  describe 'a match that takes too long' do
+    slow_line = "#{'a' * 40}!"
+
+    {
+      'on the first match' => slow_line,
+      'after a match has succeeded' => "aa\n#{slow_line}"
+    }.each do |timing, test_string|
+      it "reports a timeout instead of raising (#{timing})" do
+        regex = described_class.new(regular_expression: '^(a|a?)+\\1$', test_string: test_string, substitution_string: 'x')
+
+        expect(regex.display_captures).to eq([])
+        expect(regex.substitute).to be_nil
+        expect(regex.match_spans).to eq([])
+        expect(regex).not_to be_valid
+        expect(regex).to be_timed_out
+      end
+    end
+  end
+
   describe 'groups that did not take part in a match' do
     def expression(pattern, test_string)
       described_class.new(regular_expression: pattern, test_string: test_string)

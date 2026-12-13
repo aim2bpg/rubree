@@ -37,6 +37,7 @@ en:
       please_enter: Please enter a regular expression pattern and a test string.
       match_result_label: "Match result:"
       invalid_regex: Invalid regular expression.
+      timed_out: "The match took too long and was stopped. The pattern may be backtracking heavily (ReDoS). Try a shorter test string or a simpler pattern."
       no_matches: No matches.
       match_groups: "Match groups:"
       match_number: Match %{number}

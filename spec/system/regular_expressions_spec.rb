@@ -600,6 +600,18 @@ RSpec.describe "RegularExpressionFlow" do
     end
   end
 
+  describe "A match that takes too long" do
+    before { visit root_path }
+
+    it "explains that it was stopped and keeps the diagram" do
+      fill_in 'regular_expression_test_string', with: "#{'a' * 40}!"
+      fill_in 'regular_expression_expression', with: '^(a|a?)+\\1$'
+
+      expect(page).to have_text('The match took too long and was stopped', wait: 20)
+      expect(page).to have_css('svg.railroad-diagram')
+    end
+  end
+
   describe "Escape sequences in the test string" do
     before { visit root_path }
 
