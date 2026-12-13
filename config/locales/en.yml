@@ -691,7 +691,7 @@ en:
           9:
             pattern: \B
             test: word word-word word_word
-            result: no-match
+            result: match
             options: ""
             substitution: ""
             description: \B — Matches non-word-boundary.
@@ -1347,7 +1347,7 @@ en:
             description: start\Kend — Matches 'end' after discarding 'start'.
           5:
             pattern: one\Ktwo
-            test: one two
+            test: onetwo
             result: match
             options: ""
             substitution: ""
@@ -1535,7 +1535,7 @@ en:
           3:
             pattern: a{2}
             test: aaaabc123!
-            result: no-match
+            result: match
             options: ""
             substitution: ""
             description: a{2} — Matches exactly 2 'a's.
@@ -1583,7 +1583,7 @@ en:
             description: (abc){2,3} — Matches 2–3 'abc's.
       quantifiers-reluctant-lazy:
         short: Reluctant (Lazy) Quantifiers
-        description: Matches as little as possible; some visuals unsupported
+        description: Matches as little as possible
         examples:
           0:
             pattern: a*?
@@ -1609,10 +1609,10 @@ en:
           3:
             pattern: a{2}?
             test: aaaabc123!
-            result: no-match
+            result: match
             options: ""
             substitution: ""
-            description: a{2}? — Matches 2 'a's (visual unsupported).
+            description: a{2}? — Matches 'aa' or nothing (not lazy in Ruby).
           4:
             pattern: "(abc)*?"
             test: abc123!
@@ -1640,14 +1640,14 @@ en:
             result: match
             options: ""
             substitution: ""
-            description: (abc){2}? — Matches 2 'abc's (visual unsupported).
+            description: (abc){2}? — Matches 'abcabc' or nothing (not lazy in Ruby).
           8:
             pattern: "(abc){2,3}?"
             test: abcabcabc123!
             result: match
             options: ""
             substitution: ""
-            description: (abc){2,3}? — Matches 2–3 'abc's (visual unsupported).
+            description: (abc){2,3}? — Matches 2–3 'abc's, preferring 2.
       quantifiers-possessive:
         short: Possessive Quantifiers
         description: Matches without backtracking
@@ -1706,12 +1706,12 @@ en:
             substitution: ""
             description: \d — Matches a digit.
           1:
-            pattern: \d
+            pattern: \A\d
             test: abc123
             result: no-match
             options: ""
             substitution: ""
-            description: \d — No match if string does not start with digit.
+            description: \A\d — No match if string does not start with digit.
           2:
             pattern: \w
             test: abc123

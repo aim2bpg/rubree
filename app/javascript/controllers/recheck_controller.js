@@ -9,36 +9,35 @@ export default class extends Controller {
     )?.value;
     if (!pattern) return;
 
-    const wrappedPattern = pattern.startsWith("/") ? pattern : `/${pattern}/`;
-    const modal = this.createModal(wrappedPattern);
+    // recheck reads a literal: the source is between the first and last slash.
+    const options =
+      document.getElementById("regular_expression_options")?.value || "";
+    const flags = [..."imx"]
+      .filter((flag) => options.toLowerCase().includes(flag))
+      .join("");
+    const literal = `/${pattern}/${flags}`;
+
+    const modal = this.createModal(literal);
     document.body.appendChild(modal);
+    modal.querySelector("#recheck-iframe").src =
+      "https://makenowjust-labs.github.io/recheck/playground/";
 
-    const iframe = modal.querySelector("#recheck-iframe");
-    iframe.src = "https://makenowjust-labs.github.io/recheck/playground/";
+    // The Playground takes no input from outside, so have it ready to paste.
+    navigator.clipboard?.writeText(literal).then(
+      () => this.showCopied(modal.querySelector("#copy-pattern-btn")),
+      (error) => console.warn("Failed to copy pattern:", error),
+    );
+  }
 
-    iframe.onload = () => {
-      setTimeout(() => {
-        const iframeDoc =
-          iframe.contentDocument || iframe.contentWindow.document;
-        if (iframeDoc?.documentElement) {
-          const scrollHeight = iframeDoc.documentElement.scrollHeight;
-          const clientHeight = iframe.clientHeight;
-          iframe.contentWindow.scrollTo(0, (scrollHeight - clientHeight) / 2);
-        }
-      }, 500);
-
-      try {
-        iframe.contentWindow.postMessage(
-          {
-            type: "SET_PATTERN",
-            pattern: wrappedPattern,
-          },
-          "*",
-        );
-      } catch (e) {
-        console.warn("postMessage failed:", e);
-      }
-    };
+  showCopied(button) {
+    const copyText = button.querySelector(".copy-text");
+    const copiedText = button.querySelector(".copied-text");
+    copyText.classList.add("hidden");
+    copiedText.classList.remove("hidden");
+    setTimeout(() => {
+      copyText.classList.remove("hidden");
+      copiedText.classList.add("hidden");
+    }, 2000);
   }
 
   createModal(wrappedPattern) {
@@ -52,12 +51,12 @@ export default class extends Controller {
       ja: {
         copyPattern: "パターンをコピー",
         copied: "コピーしました！",
-        tip: "💡 「パターンをコピー」ボタンでパターンをコピーし、Playgroundの正規表現フィールドに貼り付けて「Check」ボタンを押してください。",
+        tip: "💡 パターンはコピー済みです。下の RegExp 欄に貼り付け、Dialect で「Ruby」を選んで（初期値は JavaScript）「Check」を押してください。",
       },
       en: {
         copyPattern: "Copy Pattern",
         copied: "Copied!",
-        tip: '💡 Click "Copy Pattern" to copy, paste into the Playground RegExp field, and press "Check".',
+        tip: '💡 The pattern is copied. Paste it into the RegExp field, choose "Ruby" under Dialect (the default is JavaScript), and press "Check".',
       },
     };
 
@@ -91,14 +90,7 @@ export default class extends Controller {
     copyBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(wrappedPattern);
-        const copyText = copyBtn.querySelector(".copy-text");
-        const copiedText = copyBtn.querySelector(".copied-text");
-        copyText.classList.add("hidden");
-        copiedText.classList.remove("hidden");
-        setTimeout(() => {
-          copyText.classList.remove("hidden");
-          copiedText.classList.add("hidden");
-        }, 2000);
+        this.showCopied(copyBtn);
       } catch (err) {
         console.error("Failed to copy pattern:", err);
         alert("Failed to copy pattern");

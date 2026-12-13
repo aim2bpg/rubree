@@ -2,6 +2,29 @@ require 'rails_helper'
 
 RSpec.describe RegularExpression::RubyCode do
   describe '#generate' do
+    context 'with a pattern that a regexp literal would interpolate' do
+      { '^#$' => '#', '#{1}' => '#{1}', '#@a' => '#@a', '\\\\#{2}' => '\\##', '(?<k>#)$' => '#' }.each do |source, text|
+        it "produces code that keeps the meaning of #{source.inspect}" do
+          regexp = Regexp.new(source)
+          code = described_class.new(regular_expression: regexp, test_string: text).generate
+          scope = Module.new
+
+          expect { scope.module_eval("#{code}\nPATTERN = pattern") }.to output(include("Full match: #{text[regexp]}")).to_stdout
+          expect(scope::PATTERN.match(text)&.to_a).to eq(regexp.match(text)&.to_a)
+        end
+      end
+    end
+
+    context 'with group names that are not Ruby identifiers' do
+      ['a-b', 'a b', 'a"b', 'a#{1}', '名前', 'word'].each do |name|
+        it "produces code that runs for #{name.inspect}" do
+          code = described_class.new(regular_expression: Regexp.new("(?<#{name}>x)"), test_string: 'x').generate
+
+          expect { Module.new.module_eval(code) }.to output(include("    #{name}: x")).to_stdout
+        end
+      end
+    end
+
     context 'when expression and test_string are present' do
       let(:generator) {
         described_class.new(
