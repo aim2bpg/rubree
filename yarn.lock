@@ -377,13 +377,13 @@
   resolved "https://registry.yarnpkg.com/@pkgr/core/-/core-0.3.6.tgz#3569708bd4be4d8870ba32bf1c456dac81600d97"
   integrity sha512-SEeaJLb3qBNF/OaXnaR1NmmBbFYk1zC0ZH/52fATcRPLFg/p791YrcyFFy44Bo9sLaGuSuLp5Q6axbb/O+v/RA==
 
-"@playwright/mcp@^0.0.86":
-  version "0.0.86"
-  resolved "https://registry.yarnpkg.com/@playwright/mcp/-/mcp-0.0.86.tgz#4e8403f75ce9355fde4661f60ecb6c0bd6edd4e9"
-  integrity sha512-4SL9OSINmik3+EObCYJIxH8BkhcqqGU6CM8XIgztW015iBVR9WR6Q0xF180Ery+xuEVyyK5r6nC2bOg3zjgCoA==
+"@playwright/mcp@^0.0.87":
+  version "0.0.87"
+  resolved "https://registry.yarnpkg.com/@playwright/mcp/-/mcp-0.0.87.tgz#2056632482cbe9c5e2631d801d897216b146f6c8"
+  integrity sha512-ivU11P0el3ZO0LcZtOT/4H0bhJ6fKqQvDZqz1GvMDbUeFxHlW4f2Y6ufJuxXWqcHfNfo6ihYHhiXyjL0ZbcO+Q==
   dependencies:
-    playwright "1.66.0-alpha-2026-11-18"
-    playwright-core "1.66.0-alpha-2026-11-18"
+    playwright "1.66.0-alpha-2026-12-10"
+    playwright-core "1.66.0-alpha-2026-12-10"
 
 "@rails/actioncable@>=7.0":
   version "8.1.300"
@@ -700,10 +700,10 @@ playwright-core@1.64.0:
   resolved "https://registry.yarnpkg.com/playwright-core/-/playwright-core-1.64.0.tgz#a765f91dabd2b2cadd67e87439842c1d6c72c652"
   integrity sha512-T9r+MZkTECl2+oUcZ26YgZzTrYidTsIhYYkJix+6iDOymOb1FB2RLLSOxRGnZGv5DStt+aduIVbt+E8WygXYpg==
 
-playwright-core@1.66.0-alpha-2026-11-18:
-  version "1.66.0-alpha-2026-11-18"
-  resolved "https://registry.yarnpkg.com/playwright-core/-/playwright-core-1.66.0-alpha-2026-11-18.tgz#10d3725d092c17fde9ae50944b47cfb406551dbd"
-  integrity sha512-VQ60tKPjqhf/3tHJGKuQ8Qn6e28Ziorhpmh4DGBZThgQp5geZeyKmuoJF2o/OwQBs5K7LNkhxNbOclBoAicqPg==
+playwright-core@1.66.0-alpha-2026-12-10:
+  version "1.66.0-alpha-2026-12-10"
+  resolved "https://registry.yarnpkg.com/playwright-core/-/playwright-core-1.66.0-alpha-2026-12-10.tgz#84d62aea12db66b73630c88da3f661c1d6cfe5da"
+  integrity sha512-JnQGegGauejK4UDCnAP1R9VtT9Mh5Rwl9g9G1DSyAk9Q/s+eAu9I2H70NHFZJBc8Hrhy+LbDcjjJcCI97FqJEg==
 
 playwright@1.64.0:
   version "1.64.0"
@@ -712,12 +712,12 @@ playwright@1.64.0:
   dependencies:
     playwright-core "1.64.0"
 
-playwright@1.66.0-alpha-2026-11-18:
-  version "1.66.0-alpha-2026-11-18"
-  resolved "https://registry.yarnpkg.com/playwright/-/playwright-1.66.0-alpha-2026-11-18.tgz#a6ddb661c804d39e1607237b4c9117ecaf31b5ed"
-  integrity sha512-otQ+PFujQwUSpcLjoZ1zocwpEEF/5WhsBKaOuZeRhJ3ifjyRJJskKeosaw55WYdJzwlmfugK7OMX/tey1ExhWQ==
+playwright@1.66.0-alpha-2026-12-10:
+  version "1.66.0-alpha-2026-12-10"
+  resolved "https://registry.yarnpkg.com/playwright/-/playwright-1.66.0-alpha-2026-12-10.tgz#1996cfaf1441637421dadba9ec8831ebc63fc558"
+  integrity sha512-J//mXAazQEU+R/cloHKRHp+a+mSvwJ8NhLu27kVqi2ZIxsZhBCyqRA6zRZanecqC3jV5BMhjAkYrRA6U6V+BtQ==
   dependencies:
-    playwright-core "1.66.0-alpha-2026-11-18"
+    playwright-core "1.66.0-alpha-2026-12-10"
 
 recheck-jar@5.0.0-beta.2:
   version "5.0.0-beta.2"

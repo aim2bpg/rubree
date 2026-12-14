@@ -3,7 +3,7 @@
   "private": true,
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@playwright/mcp": "^0.0.86",
+    "@playwright/mcp": "^0.0.87",
     "esbuild": "^0.28.2",
     "playwright": "1.64.0",
     "recheck": "5.0.0-beta.2"
