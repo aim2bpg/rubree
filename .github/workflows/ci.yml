@@ -163,7 +163,16 @@ jobs:
       # libraries: libevent-2.1.so.7" (WebKit) once the browser-binary cache
       # started hitting.
       - name: Install Playwright OS dependencies (Chromium)
-        run: npx playwright install-deps chromium
+        run: |
+          # apt-get update inside install-deps sometimes fails on a third-party
+          # repository (a 403 from packages.microsoft.com on 2026-12-16), which is
+          # unrelated to the change under test, so try a few times.
+          for attempt in 1 2 3; do
+            npx playwright install-deps chromium && exit 0
+            echo "::warning::install-deps failed (attempt $attempt of 3)"
+            sleep 15
+          done
+          exit 1
 
       - name: Build frontend assets
         run: yarn build && yarn build:css
@@ -256,7 +265,16 @@ jobs:
       # started hitting.
       - name: Install Playwright OS dependencies
         if: matrix.playwright_browser != ''
-        run: npx playwright install-deps ${{ matrix.playwright_browser }}
+        run: |
+          # apt-get update inside install-deps sometimes fails on a third-party
+          # repository (a 403 from packages.microsoft.com on 2026-12-16), which is
+          # unrelated to the change under test, so try a few times.
+          for attempt in 1 2 3; do
+            npx playwright install-deps ${{ matrix.playwright_browser }} && exit 0
+            echo "::warning::install-deps failed (attempt $attempt of 3)"
+            sleep 15
+          done
+          exit 1
 
       - name: Build frontend assets
         run: yarn build && yarn build:css
