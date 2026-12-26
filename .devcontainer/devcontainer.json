@@ -1,5 +1,5 @@
 {
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu24.04",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu26.04",
   "remoteUser": "vscode",
   "containerUser": "vscode",
   "initializeCommand": "mkdir -p ${localEnv:HOME}/.claude ${localEnv:HOME}/.ssh ${localEnv:HOME}/.nvm ${localEnv:HOME}/.cargo ${localEnv:HOME}/.rustup ${localEnv:HOME}/.cache/ms-playwright ${localEnv:HOME}/.config/gh",
