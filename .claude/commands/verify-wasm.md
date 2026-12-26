@@ -61,7 +61,7 @@ Use the Playwright MCP tool to perform the following in order:
 8. Enter the test string `hello world foo` in the test string field
 9. Confirm that `hello` and `world` are highlighted as matches
 10. Confirm the railroad diagram SVG renders (no error message)
-11. Enter `$1!` in the substitution field — confirm the substitution result shows `hello! world! foo`
+11. Enter `\1!` in the substitution field (Ruby's `gsub` backreference; `$1!` is not expanded) — confirm the substitution result shows `hello! world! foo`
 12. Confirm the Ruby code snippet area shows non-empty content
 13. Click the permalink button — confirm a URL is copied / the URL bar updates
 
