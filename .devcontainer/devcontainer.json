@@ -14,7 +14,8 @@
     "source=${localEnv:HOME}/.cache/ms-playwright,target=/home/vscode/.cache/ms-playwright,type=bind,consistency=cached"
   ],
   "remoteEnv": {
-    "REMOTE_CONTAINERS": "true"
+    "REMOTE_CONTAINERS": "true",
+    "RB_SYS_STABLE_API_COMPILED_FALLBACK": "1"
   },
   "onCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.rbenv",
   "postCreateCommand": "bash .devcontainer/setup.sh",

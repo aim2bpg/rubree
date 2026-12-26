@@ -32,8 +32,8 @@ Inspired by: https://rubular.com
 
 ### ⚙️ Backend
 
-- [Ruby](https://www.ruby-lang.org/de/) 4.0
-  > Ruby 4.0 WASM builds require source patches and runtime workarounds.
+- [Ruby](https://www.ruby-lang.org/de/) 4.1
+  > Ruby 4.1 WASM builds require source patches and runtime workarounds.
   > See [WASM Build Notes](docs/wasm-build-notes.md) for details.
 - [Ruby on Rails](https://rubyonrails.org/) 8.1
 - [Regexp::Parser](https://github.com/ammar/regexp_parser/) a regular expression parser library for Ruby
