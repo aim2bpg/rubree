@@ -15,6 +15,12 @@ concurrency:
   group: deploy-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
+env:
+  # ruby_wasm has no precompiled gem for Ruby 4.1 yet, so bundler builds its Rust
+  # extension from source, and rb-sys needs the compiled fallback for 4.1.
+  # Remove once ruby/ruby.wasm#684 is released or ruby_wasm ships a 4.1 platform gem.
+  RB_SYS_STABLE_API_COMPILED_FALLBACK: "1"
+
 jobs:
   build:
     name: Build Web App

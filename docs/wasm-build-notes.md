@@ -14,6 +14,8 @@ This document records the issues encountered and workarounds applied when buildi
   - [6. ruby_wasm platform gem incompatible with Ruby 4.0](#6-ruby_wasm-platform-gem-incompatible-with-ruby-40)
 - [Host Environment Issues](#host-environment-issues)
   - [7. WASM build fails on arm64 Linux hosts](#7-wasm-build-fails-on-arm64-linux-hosts)
+- [Ruby 4.1 Additional Issues](#ruby-41-additional-issues)
+  - [8. ruby_wasm source install fails on Ruby 4.1](#8-ruby_wasm-source-install-fails-on-ruby-41)
 - [Patches and Workarounds Summary](#patches-and-workarounds-summary)
 - [Upstream References](#upstream-references)
 
@@ -74,6 +76,19 @@ Temporary workarounds were required due to lack of Ruby 4.0 platform gem support
 - **Symptom**: `bin/rails wasmify:build` aborts with `unsupported platform for fetching WASI SDK: aarch64-linux`
 - **Root cause**: ruby_wasm downloads a prebuilt WASI SDK, which has no `aarch64-linux` build. The Dev Container runs as arm64 Linux on Apple Silicon Macs, so the build can't run there.
 - **Workaround**: Build on an x86_64 host (Intel Mac/Linux, or a GitHub Codespace). Note that CI does **not** build WASM on PRs — the Deploy workflow only builds after a merge to `main` — so for PRs touching the WASM build (Ruby/Rails/`:wasm`-group gem bumps), verify on x86_64 before merging or watch the Deploy run closely afterwards.
+
+---
+
+## Ruby 4.1 Additional Issues
+
+### 8. ruby_wasm source install fails on Ruby 4.1
+
+- **Symptom**: `bundle install` fails while building the `ruby_wasm` native extension:
+  `Failed to setup stable API: Stable API is needed but could not find a candidate. Try enabling the stable-api-compiled-fallback feature in rb-sys.`
+- **Root cause**: ruby_wasm's platform gems still require Ruby `< 4.1.dev`, so Bundler builds the source gem. rb-sys 0.9.130 has no Rust stable API implementation for Ruby 4.1 (only up to 4.0), so it needs the compiled fallback. ruby_wasm's `extconf.rb` enables the fallback, but the gemspec builds `ext/ruby_wasm/Cargo.toml` directly, so `extconf.rb` is never run.
+- **Workaround**: set `RB_SYS_STABLE_API_COMPILED_FALLBACK=1`. It is set in `ci.yml` and `deploy.yml` (workflow-level `env`) and in `.devcontainer/devcontainer.json` (`remoteEnv`). The source build also needs `pkg-config` and `libclang-dev` (installed by `.devcontainer/setup.sh`) and the Rust toolchain from `.rust-version`.
+- **Remove when**: [ruby/ruby.wasm#684](https://github.com/ruby/ruby.wasm/pull/684) is released, or ruby_wasm ships a platform gem for Ruby 4.1. Then also drop `pkg-config` / `libclang-dev` from `setup.sh` if nothing else builds from source.
+- A source build of ruby_wasm takes minutes on a bundler cache miss; later runs reuse the cached gems.
 
 ---
 

@@ -17,7 +17,7 @@ passwords or other secrets.
 
 ## Ruby version
 
-Rubular uses Ruby 2.5.9. Rubree uses Ruby 4.0. Some patterns may behave
+Rubular uses Ruby 2.5.9. Rubree uses Ruby 4.1. Some patterns may behave
 differently because of the newer regular expression engine.
 
 ## Slashes in the pattern
