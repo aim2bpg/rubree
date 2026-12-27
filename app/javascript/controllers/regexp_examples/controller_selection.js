@@ -33,7 +33,8 @@ export function removeLastSelectedClass(controller, el) {
 }
 
 export function selectExample(controller, event) {
-  const { pattern, test, options, substitution } = event.currentTarget.dataset;
+  const { pattern, test, options, substitution, escapes } =
+    event.currentTarget.dataset;
   const patternEl =
     document.querySelector("input#regular_expression_expression") ||
     controller.patternTarget;
@@ -44,8 +45,10 @@ export function selectExample(controller, event) {
   if (patternEl && testEl) {
     patternEl.value = pattern || "";
     testEl.value = test || "";
-    // Examples are written with real tabs and newlines.
-    if (controller.hasEscapesTarget) controller.escapesTarget.checked = false;
+    // Most examples are written with real tabs and newlines. Those where the
+    // character would be hard to see are written as escapes and say so.
+    if (controller.hasEscapesTarget)
+      controller.escapesTarget.checked = escapes === "true";
     if (controller.hasOptionsTarget)
       controller.optionsTarget.value = options || "";
     if (controller.hasSubstitutionTarget)
@@ -265,7 +268,7 @@ export function tryExample(controller, _event) {
                   );
                 }
                 if (controller.hasEscapesTarget) {
-                  controller.escapesTarget.checked = false;
+                  controller.escapesTarget.checked = Boolean(data.escapes);
                 }
                 if (testEl) {
                   testEl.value = data.test || "";

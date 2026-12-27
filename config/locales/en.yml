@@ -24,7 +24,7 @@ en:
       options: "Options:"
       your_test_string: "Your test string:"
       substitution: "Substitution:"
-      interpret_escapes: "Interpret \\n, \\t, etc."
+      interpret_escapes: "Interpret \\n, \\t"
     redos:
       loading: "Loading the checker (about 1 MB, the first time only)…"
       checking: "Checking…"
@@ -285,7 +285,8 @@ en:
             description: Negated class [^a-z] — Matches non-lowercase.
           7:
             pattern: \t
-            test: a	b
+            test: "a\\tb"
+            escapes: true
             result: match
             options: ""
             substitution: ""
@@ -651,16 +652,16 @@ en:
         examples:
           0:
             pattern: \t
-            test: a	b
+            test: "a\\tb"
+            escapes: true
             result: match
             options: ""
             substitution: ""
             description: \t — Matches a tab character.
           1:
             pattern: \n
-            test: a
-
-              b
+            test: "a\\nb"
+            escapes: true
             result: match
             options: ""
             substitution: ""
@@ -1514,7 +1515,8 @@ en:
             description: "[[:punct:]] — Matches punctuation."
           4:
             pattern: "[[:space:]]+"
-            test: "a b\tc\n"
+            test: "a b\\tc\\n"
+            escapes: true
             result: match
             options: ""
             substitution: ""
@@ -2040,7 +2042,8 @@ en:
             description: \p{^sc} — Matches characters without a script.
           7:
             pattern: \p{Cc}
-            test: "\x01A"
+            test: "\\x01A"
+            escapes: true
             result: match
             options: ""
             substitution: ""
@@ -2206,14 +2209,16 @@ en:
             description: \p{Punct} — Matches punctuation.
           8:
             pattern: "[[:space:]]"
-            test: "a b\tc\n"
+            test: "a b\\tc\\n"
+            escapes: true
             result: match
             options: ""
             substitution: ""
             description: "[[:space:]] — Matches whitespace."
           9:
             pattern: \p{Space}
-            test: "a b\tc\n"
+            test: "a b\\tc\\n"
+            escapes: true
             result: match
             options: ""
             substitution: ""

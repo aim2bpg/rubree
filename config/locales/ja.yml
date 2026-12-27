@@ -24,7 +24,7 @@ ja:
       options: "オプション:"
       your_test_string: "テスト文字列:"
       substitution: "置換文字列:"
-      interpret_escapes: "\\n や \\t などを解釈する"
+      interpret_escapes: "\\n などを解釈"
     redos:
       loading: "チェッカーを読み込んでいます（約1MB、初回のみ）…"
       checking: "チェックしています…"
@@ -285,7 +285,8 @@ ja:
             description: 否定クラス [^a-z] — 小文字の英字以外にマッチする。
           7:
             pattern: \t
-            test: a	b
+            test: "a\\tb"
+            escapes: true
             result: match
             options: ""
             substitution: ""
@@ -651,16 +652,16 @@ ja:
         examples:
           0:
             pattern: \t
-            test: a	b
+            test: "a\\tb"
+            escapes: true
             result: match
             options: ""
             substitution: ""
             description: \t — タブ文字にマッチする。
           1:
             pattern: \n
-            test: a
-
-              b
+            test: "a\\nb"
+            escapes: true
             result: match
             options: ""
             substitution: ""
@@ -1514,7 +1515,8 @@ ja:
             description: "[[:punct:]] — 句読点にマッチする。"
           4:
             pattern: "[[:space:]]+"
-            test: "a b\tc\n"
+            test: "a b\\tc\\n"
+            escapes: true
             result: match
             options: ""
             substitution: ""
@@ -2040,7 +2042,8 @@ ja:
             description: \p{^sc} — スクリプトを持たない文字にマッチする。
           7:
             pattern: \p{Cc}
-            test: "\x01A"
+            test: "\\x01A"
+            escapes: true
             result: match
             options: ""
             substitution: ""
@@ -2206,14 +2209,16 @@ ja:
             description: \p{Punct} — 句読点にマッチする。
           8:
             pattern: "[[:space:]]"
-            test: "a b\tc\n"
+            test: "a b\\tc\\n"
+            escapes: true
             result: match
             options: ""
             substitution: ""
             description: "[[:space:]] — 空白文字にマッチする。"
           9:
             pattern: \p{Space}
-            test: "a b\tc\n"
+            test: "a b\\tc\\n"
+            escapes: true
             result: match
             options: ""
             substitution: ""
