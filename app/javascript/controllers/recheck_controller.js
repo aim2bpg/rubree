@@ -28,6 +28,7 @@ export default class extends Controller {
     "unreadable",
     "verdictSection",
     "status",
+    "statusIcon",
     "detail",
     "attackSection",
     "attack",
@@ -35,6 +36,7 @@ export default class extends Controller {
     "hotspot",
     "ruby",
     "rubyText",
+    "rubyIcon",
     "rubyNote",
   ];
 
@@ -244,10 +246,14 @@ export default class extends Controller {
 
     this.unreadableTarget.classList.toggle("hidden", !unreadable);
     this.verdictSectionTarget.classList.toggle("hidden", unreadable);
-    this.statusTarget.textContent = this.messagesValue[status] || status;
+    this.statusTarget.textContent = this.verdict(status, complexity);
     this.statusTarget.dataset.status = status;
-    this.detailTarget.textContent =
-      complexity?.summary || error?.message || error?.kind || "";
+    this.statusIconTarget.textContent = this.icon(status, state.rubyStatus);
+    this.detailTarget.textContent = error?.message || error?.kind || "";
+    this.rubyIconTarget.classList.toggle(
+      "hidden",
+      state.rubyStatus !== "timed_out",
+    );
 
     const hide = (elements, hidden) => {
       for (const element of elements)
@@ -267,6 +273,31 @@ export default class extends Controller {
       );
     }
     if (hotspot?.length) this.paintHotspot(state.pattern, hotspot);
+  }
+
+  // "Vulnerable (exponential)". The complexity "safe" says nothing more than
+  // the status, so it is left out.
+  verdict(status, complexity) {
+    const messages = this.messagesValue;
+    const verdict = messages[status] || status;
+    const template = messages[complexity?.type];
+    if (!template || complexity.type === status) return verdict;
+
+    return messages.verdictWithComplexity
+      .replace("%{verdict}", verdict)
+      .replace(
+        "%{complexity}",
+        template
+          .replace("%{summary}", complexity.summary)
+          .replace("%{degree}", complexity.degree),
+      );
+  }
+
+  // Red only when this Ruby cannot finish the attack string either.
+  icon(status, rubyStatus) {
+    if (status === "safe") return "✅";
+    if (status !== "vulnerable") return "";
+    return rubyStatus === "timed_out" ? "⛔" : "⚠️";
   }
 
   // Positions are code point offsets into the pattern.
@@ -308,12 +339,13 @@ export default class extends Controller {
         const body = await response.json();
         if (body.status === "completed") {
           state.rubyStatus = body.status;
-          message = messages.rubyCompleted
+          const template =
+            body.elapsed_ms < 1
+              ? messages.rubyCompletedUnder
+              : messages.rubyCompleted;
+          message = template
             .replace("%{length}", body.length.toLocaleString())
-            .replace(
-              "%{ms}",
-              body.elapsed_ms < 1 ? "<1" : Math.round(body.elapsed_ms),
-            );
+            .replace("%{ms}", Math.round(body.elapsed_ms));
         } else if (body.status === "timed_out") {
           state.rubyStatus = body.status;
           message = messages.rubyTimedOut;

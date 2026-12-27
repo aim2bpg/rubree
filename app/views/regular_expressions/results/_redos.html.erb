@@ -14,15 +14,17 @@
     <p data-recheck-target="unreadable" class="hidden text-gray-300"><%= t("regular_expressions.redos.unreadable") %></p>
 
     <dl data-recheck-target="verdictSection" class="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2">
-      <dt class="text-xs text-gray-400">recheck</dt>
+      <dt class="text-xs text-gray-400 whitespace-nowrap"><%= t("regular_expressions.redos.recheck_label") %></dt>
       <dd>
+        <span data-recheck-target="statusIcon" aria-hidden="true"></span>
         <strong data-recheck-target="status" class="data-[status=vulnerable]:text-red-400 data-[status=safe]:text-green-400 data-[status=unknown]:text-yellow-300"></strong>
         <span data-recheck-target="detail" class="ml-2 text-gray-400 break-all"></span>
       </dd>
 
-      <dt data-recheck-target="ruby" class="text-xs text-gray-400 whitespace-nowrap">Ruby <%= RUBY_VERSION %></dt>
+      <dt data-recheck-target="ruby" class="text-xs text-gray-400 whitespace-nowrap"><%= t("regular_expressions.redos.ruby_label", version: RUBY_VERSION) %></dt>
       <dd data-recheck-target="ruby">
-        <p data-recheck-target="rubyText" role="status" class="font-bold data-[status=completed]:text-green-400 data-[status=timed_out]:text-red-400"></p>
+        <span data-recheck-target="rubyIcon" aria-hidden="true" class="hidden">⛔</span>
+        <span data-recheck-target="rubyText" role="status" class="font-bold data-[status=completed]:text-green-400 data-[status=timed\_out]:text-red-400"></span>
       </dd>
       <dd data-recheck-target="rubyNote" class="hidden col-span-2 text-xs text-gray-500"><%= t("regular_expressions.redos.ruby_note") %></dd>
 
