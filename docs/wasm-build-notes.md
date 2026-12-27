@@ -81,14 +81,13 @@ Temporary workarounds were required due to lack of Ruby 4.0 platform gem support
 
 ## Ruby 4.1 Additional Issues
 
-### 8. ruby_wasm source install fails on Ruby 4.1
+### 8. ruby_wasm source install fails on Ruby 4.1 (fixed in 2.11.1)
 
-- **Symptom**: `bundle install` fails while building the `ruby_wasm` native extension:
+- **Symptom**: with ruby_wasm 2.11.0, `bundle install` failed while building the native extension:
   `Failed to setup stable API: Stable API is needed but could not find a candidate. Try enabling the stable-api-compiled-fallback feature in rb-sys.`
-- **Root cause**: ruby_wasm's platform gems still require Ruby `< 4.1.dev`, so Bundler builds the source gem. rb-sys 0.9.130 has no Rust stable API implementation for Ruby 4.1 (only up to 4.0), so it needs the compiled fallback. ruby_wasm's `extconf.rb` enables the fallback, but the gemspec builds `ext/ruby_wasm/Cargo.toml` directly, so `extconf.rb` is never run.
-- **Workaround**: set `RB_SYS_STABLE_API_COMPILED_FALLBACK=1`. It is set in `ci.yml` and `deploy.yml` (workflow-level `env`) and in `.devcontainer/devcontainer.json` (`remoteEnv`). The source build also needs `pkg-config` and `libclang-dev` (installed by `.devcontainer/setup.sh`) and the Rust toolchain from `.rust-version`.
-- **Remove when**: [ruby/ruby.wasm#684](https://github.com/ruby/ruby.wasm/pull/684) is released, or ruby_wasm ships a platform gem for Ruby 4.1. Then also drop `pkg-config` / `libclang-dev` from `setup.sh` if nothing else builds from source.
-- A source build of ruby_wasm takes minutes on a bundler cache miss; later runs reuse the cached gems.
+- **Root cause**: rb-sys 0.9.130 has no Rust stable API implementation for Ruby 4.1, so it needs the compiled fallback. The gemspec builds `ext/ruby_wasm/Cargo.toml` directly, so the fallback that `extconf.rb` enables was never applied.
+- **Fix**: [ruby/ruby.wasm#684](https://github.com/ruby/ruby.wasm/pull/684), released in 2.11.1, enables the fallback in `Cargo.toml`. `RB_SYS_STABLE_API_COMPILED_FALLBACK` is no longer set anywhere.
+- **Still needed**: there is no platform gem for Ruby 4.1, so Bundler builds the source gem. That takes `pkg-config`, `libclang-dev` (installed by `.devcontainer/setup.sh`) and the Rust toolchain from `.rust-version`. It takes minutes on a bundler cache miss; later runs reuse the cached gems.
 
 ---
 
