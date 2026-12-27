@@ -9,7 +9,8 @@
         data-pattern="<%= (ex[:pattern] || ex["pattern"]).to_s.gsub('"', "&quot;") %>"
         data-test="<%= (ex[:test] || ex["test"]).to_s.gsub('"', "&quot;") %>"
         data-substitution="<%= (ex[:substitution] || ex["substitution"] || "").to_s %>"
-        data-options="<%= (ex[:options] || ex["options"] || "").to_s %>">
+        data-options="<%= (ex[:options] || ex["options"] || "").to_s %>"
+        data-escapes="<%= (ex[:escapes] || ex["escapes"]) ? true : false %>">
         <% desc = (ex[:description].presence || ex[:test]) %>
         <div class="header-example-desc">
           <% if desc =~ /^(.*?)\s*—\s*\[meta:\s*([^\]]+)\]\s*(.*)$/m %>

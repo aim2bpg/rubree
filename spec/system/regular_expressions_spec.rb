@@ -610,6 +610,43 @@ RSpec.describe "RegularExpressionFlow" do
     end
   end
 
+  describe "Remembering the escape checkbox" do
+    let(:box) { 'regular_expression_interpret_escapes' }
+
+    before do
+      visit root_path
+      fill_in 'regular_expression_test_string', with: 'a\\tb'
+    end
+
+    it "keeps the choice over a reload" do
+      check box
+      visit root_path
+
+      expect(page).to have_checked_field(box)
+    end
+
+    it "is set by an example written with escapes, without changing the choice" do
+      click_button 'Regex Examples'
+      find('[data-header-category="escape-sequences"]').click
+      within('[data-regexp-examples-target="headerItemsScroll"]') { first('button[data-pattern]').click }
+
+      expect(page).to have_checked_field(box)
+      expect(page).to have_field('regular_expression_test_string', with: 'a\\tb')
+
+      visit root_path
+      expect(page).to have_unchecked_field(box, visible: :all)
+    end
+
+    it "gives way to a permalink without changing the choice" do
+      check box
+      visit "#{root_path}?p=#{Base64.urlsafe_encode64({ r: 'a', t: 'a' }.to_json, padding: false)}"
+      expect(page).to have_unchecked_field(box)
+
+      visit root_path
+      expect(page).to have_checked_field(box)
+    end
+  end
+
   describe "ReDoS check" do
     before { visit root_path }
 
@@ -739,14 +776,14 @@ RSpec.describe "RegularExpressionFlow" do
     it "keeps what was typed without putting it in the URL" do
       visit root_path
       fill_in 'regular_expression_expression', with: '(o+)'
-      fill_in 'regular_expression_test_string', with: 'foo'
+      fill_in 'regular_expression_test_string', with: 'foo\\t'
       fill_in 'regular_expression_options', with: 'i'
       fill_in 'regular_expression_substitution', with: '0'
       check 'regular_expression_interpret_escapes'
       switch_language
 
       expect(page).to have_field('regular_expression_expression', with: '(o+)')
-      expect(page).to have_field('regular_expression_test_string', with: 'foo')
+      expect(page).to have_field('regular_expression_test_string', with: 'foo\t')
       expect(page).to have_field('regular_expression_options', with: 'i')
       expect(page).to have_field('regular_expression_substitution', with: '0')
       expect(page).to have_checked_field('regular_expression_interpret_escapes')
@@ -812,11 +849,24 @@ RSpec.describe "RegularExpressionFlow" do
       expect(page).to have_css('mark', count: 1)
     end
 
+    it "offers the box only when the test string has an escape sequence" do
+      fill_in 'regular_expression_test_string', with: 'plain'
+      expect(page).to have_no_field(checkbox)
+
+      fill_in 'regular_expression_test_string', with: 'a\\tb'
+      expect(page).to have_field(checkbox)
+
+      check checkbox
+      fill_in 'regular_expression_test_string', with: 'plain'
+      expect(page).to have_checked_field(checkbox)
+    end
+
     it "unchecks the box when an example is applied" do
+      fill_in 'regular_expression_test_string', with: 'a\\tb'
       check checkbox
       find('[data-action*="selectExample"]', match: :first, visible: :all).execute_script('this.click()')
 
-      expect(page).to have_unchecked_field(checkbox)
+      expect(page).to have_unchecked_field(checkbox, visible: :all)
     end
   end
 

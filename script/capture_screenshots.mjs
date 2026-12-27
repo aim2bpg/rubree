@@ -205,6 +205,7 @@ const features = {
       await area("#regular_expression_test_string"),
       "input",
       "A typed \\t is two characters",
+      "below",
     ]);
     await page.check("#regular_expression_interpret_escapes");
     await page.waitForTimeout(2500);

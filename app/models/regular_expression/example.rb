@@ -29,6 +29,7 @@ class RegularExpression
                 options = e && (e.key?("options") ? e["options"] : (e.key?(:options) ? e[:options] : ""))
                 substitution = e && (e.key?("substitution") ? e["substitution"] : (e.key?(:substitution) ? e[:substitution] : ""))
                 description = e && (e["description"] || e[:description])
+                escapes = e && (e["escapes"] || e[:escapes]) || false
 
                 {
                   pattern: pattern,
@@ -36,6 +37,7 @@ class RegularExpression
                   result: result,
                   options: options,
                   substitution: substitution,
+                  escapes: escapes,
                   description: description
                 }
               end
@@ -156,6 +158,7 @@ class RegularExpression
             options = e && (e.key?("options") ? e["options"] : (e.key?(:options) ? e[:options] : ""))
             substitution = e && (e.key?("substitution") ? e["substitution"] : (e.key?(:substitution) ? e[:substitution] : ""))
             description = e && (e["description"] || e[:description])
+            escapes = e && (e["escapes"] || e[:escapes]) || false
 
             {
               pattern: pattern,
@@ -163,6 +166,7 @@ class RegularExpression
               result: result,
               options: options,
               substitution: substitution,
+              escapes: escapes,
               description: description
             }
           end
@@ -209,6 +213,7 @@ class RegularExpression
             result: e && (e["result"] || e[:result]) || nil,
             options: e && (e.key?("options") ? e["options"] : (e.key?(:options) ? e[:options] : "")),
             substitution: e && (e.key?("substitution") ? e["substitution"] : (e.key?(:substitution) ? e[:substitution] : "")),
+            escapes: e && (e["escapes"] || e[:escapes]) || false,
             description: e && (e["description"] || e[:description]) || ""
           }
         end

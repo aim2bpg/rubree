@@ -71,18 +71,21 @@ more than 1 second is stopped, and Rubree says so instead of showing a result.
 
 ![Display options](screenshots/features/gif_display.gif)
 
-| Checkbox                   | What it does                                                    |
-| -------------------------- | --------------------------------------------------------------- |
-| **Wrap words**             | Wraps long lines of the match result, or scrolls them sideways  |
-| **Show invisibles**        | Shows tabs and newlines in the match result as `⇥`, `⏎` and `␍` |
-| **Interpret \n, \t, etc.** | Reads escape sequences in the test string. It is off by default |
+| Checkbox             | Where                  | What it does                                                    |
+| -------------------- | ---------------------- | --------------------------------------------------------------- |
+| **Wrap words**       | Match result           | Wraps long lines, or scrolls them sideways                      |
+| **Show invisibles**  | Match result           | Shows tabs and newlines as `⇥`, `⏎` and `␍`                     |
+| **Interpret \n, \t** | Heading of test string | Reads escape sequences in the test string. It is off by default |
 
-The test string is used as you type it: `\t` is a backslash and the letter `t`.
+The test string is used as you type it: `\t` is a backslash and the letter `t`. **Interpret \n,
+\t** appears once the test string holds such a sequence, and stays while it is checked. The browser
+remembers your choice. A permalink or an example sets the box for its own content without
+changing what is remembered.
 
 **Try it:**
 
 - Pattern: `\s`
-- Test string: `a\tb`, then check **Interpret \n, \t, etc.**
+- Test string: `a\tb`, then check **Interpret \n, \t**
 
 **Expected:** no match before the checkbox is on, and a tab that matches after.
 
@@ -238,6 +241,8 @@ Three ways to fill the editor:
 - **Regex Examples** opens a panel: choose a category, then an example
 
 **Expected:** the pattern, test string, options and substitution of the example are filled in.
+Examples about tabs or control characters write them as `\t` or `\x01` and check **Interpret
+\n, \t**.
 
 ---
 
