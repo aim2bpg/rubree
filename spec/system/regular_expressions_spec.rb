@@ -635,7 +635,8 @@ RSpec.describe "RegularExpressionFlow" do
       check '(a)\\1*$'
 
       within('#redos-panel') do
-        expect(page).to have_text('Did not finish within 1 second', wait: 30)
+        expect(page).to have_text('Over 1 second', wait: 30)
+        expect(page).to have_text('⛔ Vulnerable')
       end
     end
 
@@ -643,7 +644,7 @@ RSpec.describe "RegularExpressionFlow" do
       check '/users/\\d+', options: 'mix'
 
       within('#redos-panel') do
-        expect(page).to have_text('Safe', wait: 30)
+        expect(page).to have_text('Safe (linear)', wait: 30)
         expect(page).to have_no_text('Attack string')
       end
 
@@ -653,6 +654,25 @@ RSpec.describe "RegularExpressionFlow" do
       JS
       click_link 'Copy and open recheck'
       expect(page.evaluate_script('window.copiedPattern')).to eq('//users/\\d+/imx')
+    end
+
+    it "does not repeat the verdict when recheck names no complexity" do
+      check 'abc'
+
+      within('#redos-panel') do
+        expect(page).to have_text('✅ Safe', wait: 30)
+        expect(page).to have_no_text(/safe.*safe/i)
+      end
+    end
+
+    it "words the verdict in Japanese" do
+      visit root_path(locale: 'ja')
+      check '\\d+$'
+
+      within('#redos-panel') do
+        expect(page).to have_text('脆弱（2次の多項式時間）', wait: 30)
+        expect(page).to have_text('recheck（理論）')
+      end
     end
 
     it "reports syntax recheck does not support as unknown" do
