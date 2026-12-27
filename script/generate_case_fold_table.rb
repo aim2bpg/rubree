@@ -17,14 +17,14 @@ module CaseFoldTableGenerator
     chars.group_by { |char| char.downcase(:fold) }.select { |_, variants| variants.size > 1 }.sort.to_h
   end
 
-  def self.write
+  def self.write(path = TABLE_PATH)
     entries = groups.map do |key, variants|
       "      #{key.inspect} => [#{variants.map(&:inspect).join(", ")}].freeze"
     end
 
-    source = File.read(TABLE_PATH, encoding: Encoding::UTF_8)
+    source = File.read(path, encoding: Encoding::UTF_8)
     updated = source.sub(/(    FOLD_GROUPS = \{\n).*?(\n    \}\.freeze\n)/m) { "#{$1}#{entries.join(",\n")}#{$2}" }
-    File.write(TABLE_PATH, updated)
+    File.write(path, updated)
   end
 end
 
