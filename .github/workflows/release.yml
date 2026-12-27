@@ -1,5 +1,8 @@
 name: Release
 
+# A release is made when the pull request merged as the deployed commit carries
+# one of the labels release:major, release:minor or release:patch.
+
 on:
   workflow_run:
     workflows: ["Deploy"]
@@ -8,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: read
 
 jobs:
   release:
@@ -15,34 +19,43 @@ jobs:
     runs-on: ubuntu-latest
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_branch == 'main' &&
-      (
-        startsWith(github.event.workflow_run.head_commit.message, 'feat!:') ||
-        startsWith(github.event.workflow_run.head_commit.message, 'feat:') ||
-        startsWith(github.event.workflow_run.head_commit.message, 'fix:')
-      )
+      github.event.workflow_run.head_branch == 'main'
 
     steps:
       - name: Generate tag name
         id: tag
         env:
           GH_TOKEN: ${{ github.token }}
-          COMMIT_MSG: ${{ github.event.workflow_run.head_commit.message }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          LATEST=$(gh release list --repo "${{ github.repository }}" \
+          LABELS=$(gh api "repos/$REPO/commits/$SHA/pulls" \
+            --jq ".[] | select(.merge_commit_sha == \"$SHA\" and .base.ref == \"main\") | .labels[].name")
+
+          if grep -qx 'release:major' <<< "$LABELS"; then
+            BUMP=major
+          elif grep -qx 'release:minor' <<< "$LABELS"; then
+            BUMP=minor
+          elif grep -qx 'release:patch' <<< "$LABELS"; then
+            BUMP=patch
+          else
+            echo "No release label on the pull request of $SHA."
+            exit 0
+          fi
+
+          LATEST=$(gh release list --repo "$REPO" \
             --limit 1 --json tagName -q '.[0].tagName // "v0.0.0"')
           IFS='.' read -r MAJOR MINOR PATCH <<< "${LATEST#v}"
 
-          if echo "$COMMIT_MSG" | grep -qE '^feat!:|BREAKING CHANGE:'; then
-            TAG="v$((MAJOR + 1)).0.0"
-          elif echo "$COMMIT_MSG" | grep -qE '^feat:'; then
-            TAG="v${MAJOR}.$((MINOR + 1)).0"
-          else
-            TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))"
-          fi
+          case "$BUMP" in
+            major) TAG="v$((MAJOR + 1)).0.0" ;;
+            minor) TAG="v${MAJOR}.$((MINOR + 1)).0" ;;
+            patch) TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))" ;;
+          esac
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
+        if: steps.tag.outputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

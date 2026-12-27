@@ -199,7 +199,7 @@ kill $PWA_PID
 
 - Open `docs/screenshots/demo/usage_demo.gif` in a browser to confirm the animation
 - The README `## Usage` section embeds this GIF — check it renders on GitHub
-- Commit: `docs: regenerate usage screenshots and GIFs`
+- Commit: `Regenerate the usage screenshots and GIFs`
 
 ---
 

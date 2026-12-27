@@ -35,8 +35,11 @@ Create a pull request for the current branch using `gh pr create`, following Rub
 4. **Draft PR title and body**
 
    Title: follow commit message conventions from `CLAUDE.md`:
-   - `feat: <description>` / `fix: <description>` / `chore: <description>` / `docs: <description>`
+   - A plain sentence starting with a capitalized imperative verb, without a type prefix
    - Keep under 70 characters
+
+   Release: if the change should ship as a release, add `--label release:major`,
+   `release:minor` or `release:patch` (see "Releases" in `CLAUDE.md`).
 
    Body: fill in the PR template (`.github/pull_request_template.md`):
    - **Overview (What)**: what changed
