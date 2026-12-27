@@ -168,17 +168,33 @@ is high.
 
 ### Commit messages
 
+Write the title as one plain sentence, as [Naraku](https://github.com/makenowjust/naraku) and
+[ruby.wasm](https://github.com/ruby/ruby.wasm) mostly do: start with a capitalized verb in the
+imperative, say what the change does, and end without a period. No type prefix (`feat:`, `fix:`,
+`docs:`, …) and no emoji — for example `Bump regexp_parser to 2.14.0 for Unicode 18.0`.
+
+Dependency and runtime version bumps are the exception and keep their fixed forms:
+
 | Format                            | Use case                                       |
 | --------------------------------- | ---------------------------------------------- |
 | `⬆️ Ruby X.Y.Z`                   | Ruby patch version bump                        |
 | `⬆️ Node.js X.Y.Z`                | Node.js version bump                           |
 | `⬆️ bundle update`                | Bulk gem updates                               |
 | `⬆️ yarn upgrade`                 | Bulk JS package updates                        |
-| `chore: <description>`            | Config, CI, tooling (non-functional)           |
-| `fix: <description>`              | Bug fixes                                      |
-| `feat: <description>`             | New features                                   |
-| `docs: <description>`             | Documentation only                             |
 | `Chore(deps): Bump X from A to B` | Dependabot single-dependency bumps (capital C) |
+
+PR titles follow the same rule.
+
+### Releases
+
+`.github/workflows/release.yml` creates a GitHub release after a deploy when the merged PR has
+one of these labels. Without a label there is no release, and neither does a direct push.
+
+| Label           | Version bump | Use case                   |
+| --------------- | ------------ | -------------------------- |
+| `release:major` | X.0.0        | Breaking changes           |
+| `release:minor` | x.Y.0        | New features               |
+| `release:patch` | x.y.Z        | Bug fixes users can notice |
 
 ### Branch strategy
 
