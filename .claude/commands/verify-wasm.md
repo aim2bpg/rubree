@@ -76,9 +76,8 @@ Summarize which steps passed and which (if any) failed. If any step failed:
 - Check the browser console (via Playwright MCP) for errors
 - If it's a WASM runtime error, check `docs/wasm-build-notes.md`
 
-**Visual reference** — `docs/screenshots/guide/` contains annotated screenshots organised by
-feature (boot, match, diagram, substitution, etc.). Use them to confirm the UI looks right,
-especially after layout or copy changes. Run `/screenshot-guide` to regenerate them.
+**Visual reference** — `docs/screenshots/features/` has one annotated GIF for each feature, and
+`docs/usage-guide.md` says what each should show. Run `/screenshot-guide` to regenerate them.
 
 ## Notes
 

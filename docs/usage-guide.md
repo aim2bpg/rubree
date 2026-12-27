@@ -1,27 +1,30 @@
 # Rubree Usage Guide
 
-A visual walkthrough of every feature in Rubree — annotated screenshots showing
-exactly what to look for at each step. These images also serve as the **expected
-visual state** for manual verification during WASM builds (see `/verify-wasm`).
+A feature-by-feature walkthrough of the Rubree regular expression editor. Every section has the
+same parts: an animation, what the feature does, something to try and what you should see.
 
-> **Browser**: Chrome or Edge only. Safari / Firefox are not supported (see README).
+**Live demo:** [aim2bpg.github.io/rubree](https://aim2bpg.github.io/rubree/)
+
+In the animations, red marks what to click, blue what to type and amber what to read.
 
 ---
 
 ## Table of Contents
 
 1. [Getting Started](#1-getting-started)
-2. [Basic Match & Execution Time](#2-basic-match--execution-time)
-3. [Capture Groups](#3-capture-groups)
-4. [Named Captures](#4-named-captures)
-5. [Regex Options (flags)](#5-regex-options-flags)
-6. [Railroad Diagram](#6-railroad-diagram)
-7. [Substitution](#7-substitution)
-8. [Ruby Code Snippet](#8-ruby-code-snippet)
-9. [Regex Examples](#9-regex-examples)
-10. [ReDoS Check](#10-redos-check)
-11. [Permalink / Sharing](#11-permalink--sharing)
-12. [Quick Reference](#12-quick-reference)
+2. [Matching](#2-matching)
+3. [Display and Escape Sequences](#3-display-and-escape-sequences)
+4. [Capture Groups](#4-capture-groups)
+5. [Named Captures](#5-named-captures)
+6. [Options](#6-options)
+7. [Railroad Diagram](#7-railroad-diagram)
+8. [Substitution](#8-substitution)
+9. [Ruby Code](#9-ruby-code)
+10. [Examples](#10-examples)
+11. [ReDoS Check](#11-redos-check)
+12. [Permalink](#12-permalink)
+13. [Language](#13-language)
+14. [Quick Reference](#14-quick-reference)
 
 ---
 
@@ -29,20 +32,24 @@ visual state** for manual verification during WASM builds (see `/verify-wasm`).
 
 ![Boot flow](screenshots/features/gif_boot.gif)
 
-| Step | What to do                               | What you see                                                |
-| ---- | ---------------------------------------- | ----------------------------------------------------------- |
-| ①    | Click **Get started**                    | Terms of Service modal opens                                |
-| ②    | Click **Agree and Start / 同意して開始** | Progress bar appears ("Starting Rubree — About 10 seconds") |
-| ③    | Wait ~10 s                               | Boot completes; editor is ready                             |
+Rubree runs Ruby in your browser with WebAssembly, so the first visit loads the runtime.
 
-The boot screen only appears on **first visit** — subsequent visits use the Service Worker
-cache and launch instantly.
+**Try it:**
+
+1. Click **Get started**
+2. Read the terms of service and click **Agree and Start / 同意して開始**
+3. Wait about 10 seconds
+
+**Expected:** a progress bar, then the editor. Later visits use the Service Worker cache and
+start much faster. Rubree supports Chrome and Edge.
 
 ---
 
-## 2. Basic Match & Execution Time
+## 2. Matching
 
-![Basic match](screenshots/features/gif_match.gif)
+![Matching](screenshots/features/gif_match.gif)
+
+Matches are highlighted as you type, like Ruby's `scan`: every match, not only the first.
 
 **Try it:**
 
@@ -51,215 +58,270 @@ cache and launch instantly.
 
 **Expected:**
 
-- `hello` and `world` are highlighted in the Match result area
-- Execution time shown (e.g. `0.006 ms (avg of 5 runs)`)
-- Match groups panel lists each match with its capture group values
+- `hello` and `world` are highlighted in **Match result**
+- The time of one match is shown, as an average of 5 runs
+- **Match groups** lists the groups of each match
 
-### Escape sequences in the test string
-
-The test string is used as you type it: `\n` is a backslash and the letter
-`n`. Check **Interpret \n, \t, etc.** below the field to turn such sequences
-into a newline, a tab and so on.
+**Slow patterns:** a warning appears when a match takes 100 ms or more. A match that runs for
+more than 1 second is stopped, and Rubree says so instead of showing a result.
 
 ---
 
-## 3. Capture Groups
+## 3. Display and Escape Sequences
+
+![Display options](screenshots/features/gif_display.gif)
+
+| Checkbox                   | What it does                                                    |
+| -------------------------- | --------------------------------------------------------------- |
+| **Wrap words**             | Wraps long lines of the match result, or scrolls them sideways  |
+| **Show invisibles**        | Shows tabs and newlines in the match result as `⇥`, `⏎` and `␍` |
+| **Interpret \n, \t, etc.** | Reads escape sequences in the test string. It is off by default |
+
+The test string is used as you type it: `\t` is a backslash and the letter `t`.
+
+**Try it:**
+
+- Pattern: `\s`
+- Test string: `a\tb`, then check **Interpret \n, \t, etc.**
+
+**Expected:** no match before the checkbox is on, and a tab that matches after.
+
+---
+
+## 4. Capture Groups
 
 ![Capture groups](screenshots/features/gif_captures.gif)
 
-**Try it (numbered):**
+**Match groups** lists the numbered groups of every match.
+
+**Try it:**
 
 - Pattern: `(\d{4})-(\d{2})-(\d{2})`
 - Test string: `Today is 2026-06-07, tomorrow is 2026-06-08`
 
 **Expected:**
 
-- Both dates highlighted
-- Match groups show `1. 2026`, `2. 06`, `3. 07` for each match
+- Both dates are highlighted
+- **Match 1** shows `2026`, `06`, `07` and **Match 2** shows `2026`, `06`, `08`
+
+A group that matched empty text is shown as `""`, and a group that did not take part as `nil`.
 
 ---
 
-## 4. Named Captures
+## 5. Named Captures
+
+![Named captures](screenshots/features/gif_named_captures.gif)
+
+Groups written as `(?<name>...)` are listed by name, and the diagram shows the names.
 
 **Try it:**
 
 - Pattern: `(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})`
 - Test string: `Today is 2026-06-07`
 
-![Named captures](screenshots/features/named_captures.png)
-
-**Expected:**
-
-- Match groups show named keys: `year 2026`, `month 06`, `day 07`
-- Railroad diagram labels each group: `group: year`, `group: month`, `group: day`
+**Expected:** `year 2026`, `month 06`, `day 07`.
 
 ---
 
-## 5. Regex Options (flags)
+## 6. Options
 
-![Options: case insensitive](screenshots/features/options_case_insensitive.png)
+![Options](screenshots/features/gif_options.gif)
 
-The **Options** field (top-right of the pattern panel) accepts Ruby regex flags:
+The **Options** field above the pattern takes the flags of a Ruby regexp.
 
-| Flag | Meaning                                          |
-| ---- | ------------------------------------------------ |
-| `i`  | Case insensitive                                 |
-| `m`  | Multiline (`.` matches `\n`)                     |
-| `x`  | Extended — ignore whitespace, allow `# comments` |
+| Flag | Meaning                                       |
+| ---- | --------------------------------------------- |
+| `i`  | Case insensitive                              |
+| `m`  | Multiline: `.` also matches a newline         |
+| `x`  | Extended: ignores whitespace, allows comments |
 
 **Try it:**
 
 - Pattern: `hello`
-- Options: `i`
 - Test string: `Hello World HELLO hello`
+- Options: `i`
 
-**Expected:** All four variants highlighted — `Hello`, `HELLO`, `hello`, `hello`.
+**Expected:** only `hello` matches without the option; `Hello`, `HELLO` and `hello` with it.
 
 ---
 
-## 6. Railroad Diagram
+## 7. Railroad Diagram
 
 ![Railroad diagram](screenshots/features/gif_diagram.gif)
 
-Every pattern renders a **railroad (syntax) diagram** in real time using
-[railroad_diagrams](https://github.com/ydah/railroad_diagrams) (Ruby gem, runs in WASM).
+The diagram of the pattern is drawn by
+[railroad_diagrams](https://github.com/ydah/railroad_diagrams), a Ruby gem that runs in your
+browser.
 
-- Click 🔍 to open the enlarged modal (`Regex: <pattern>` title)
-- Click 📋 to copy the diagram as a PNG to clipboard
+- The magnifier enlarges the diagram, with `/pattern/options` as its title
+- The clip icon next to it copies the diagram as a PNG
+- With `i`, the diagram shows every character that matches, including multi-character case
+  folding such as `ss` and `ß`
 
 **Try it:**
 
-- Pattern: `(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})`
+- Pattern: `ss`
+- Options: `i`
+- Test string: `ß SS`
 
-**Expected modal:**
-
-![Diagram modal](screenshots/features/diagram_modal.png)
+**Expected:** both match, and the diagram offers `ß` as an alternative to two `s`.
 
 ---
 
-## 7. Substitution
+## 8. Substitution
 
 ![Substitution](screenshots/features/gif_substitution.gif)
 
-The **Substitution** field (top-right of the test string panel) supports:
+The **Substitution** field previews `gsub`, with the replaced parts highlighted. It takes the
+notation of Ruby: `\1`, `\k<name>`, `\0` and so on. `$1` is not expanded.
 
-- Numbered backreferences: `\1`, `\2`, …
-- Named backreferences: `\k<name>`
-- Literal strings mixed with backreferences
-
-**Try it (date reformat):**
+**Try it:**
 
 - Pattern: `(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})`
 - Test string: `2026-06-07 and 2025-12-31`
 - Substitution: `\k<day>/\k<month>/\k<year>`
 
-**Expected:** `07/06/2026 and 31/12/2025`
+**Expected:** `07/06/2026 and 31/12/2025`.
 
 ---
 
-## 8. Ruby Code Snippet
+## 9. Ruby Code
 
-![Ruby code snippet](screenshots/features/gif_snippet.gif)
+![Ruby code](screenshots/features/gif_snippet.gif)
 
-Click **Show** next to "Ruby code:" to expand an auto-generated Ruby snippet
-for the current pattern, test string, and substitution. Click 📋 to copy.
+**Show** next to **Ruby code** opens a script that reproduces what is on screen. The clip icon
+copies it.
 
-**Example output:**
+**Try it:**
+
+- Pattern: `(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})`
+- Test string: `2026-06-07`
+
+**Expected:**
 
 ```ruby
+# Ruby code for testing the regex
 pattern = /(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/
 test_string = "2026-06-07"
 
+puts "Pattern: #{pattern.inspect}"
+puts "Test string: #{test_string}"
+puts
+
+# Match and captures
 if match = pattern.match(test_string)
   puts "Match result:"
-  puts "  year:  #{match[:year]}"
-  puts "  month: #{match[:month]}"
-  puts "  day:   #{match[:day]}"
+  puts "  Full match: #{match[0]}"
+  if match.names.any?
+    puts "  Named captures:"
+    puts "    year: #{match[:year]}"
+    puts "    month: #{match[:month]}"
+    puts "    day: #{match[:day]}"
+  end
+else
+  puts "No match."
 end
 ```
 
----
-
-## 9. Regex Examples
-
-Click the **Regex Examples >** button in the top-right header to open a panel
-of pre-built patterns organised by category (Dates, URLs, Email, etc.).
-Clicking an example loads it directly into the editor.
-
-![Examples button](screenshots/features/examples_button.png)
+With a substitution, the script also prints the result of `gsub`.
 
 ---
 
-## 10. ReDoS Check
+## 10. Examples
+
+![Examples](screenshots/features/gif_examples.gif)
+
+Three ways to fill the editor:
+
+- **Try this example** loads a date pattern with a substitution
+- **🎲** loads a random example
+- **Regex Examples** opens a panel: choose a category, then an example
+
+**Expected:** the pattern, test string, options and substitution of the example are filled in.
+
+---
+
+## 11. ReDoS Check
 
 ![ReDoS check](screenshots/features/gif_redos.gif)
 
-Open the **ReDoS** tab next to the railroad diagram label to check the pattern
-for ReDoS (Regular Expression Denial of Service). The check runs in your browser
-with [recheck](https://makenowjust-labs.github.io/recheck/), which is
-downloaded the first time you open the tab (about 1 MB). While the tab is open,
-the pattern is checked again when you pause typing.
+The **ReDoS** tab next to the diagram checks the pattern for ReDoS (Regular Expression Denial of
+Service). The check runs in your browser with
+[recheck](https://makenowjust-labs.github.io/recheck/), which is downloaded the first time you
+open the tab (about 1 MB). While the tab is open, the pattern is checked again when you pause
+typing.
 
-The tab shows:
+### Reading the result
 
-- **recheck**: `Safe`, `Vulnerable` or `Unknown` (syntax it does not support)
-- **Ruby x.y.z**: how long Rubree's own Ruby takes on the attack string
-- **Hotspot** and **Attack string**, for a vulnerable pattern
+The tab keeps two things apart:
 
-recheck does not see the memoization of Ruby 3.2 and later, so a pattern it
-reports as vulnerable can still be fast on this Ruby.
+| Row                       | What it is                                                              |
+| ------------------------- | ----------------------------------------------------------------------- |
+| **recheck (theory)**      | recheck's analysis of the pattern                                       |
+| **Ruby x.y.z (measured)** | The time Rubree's own Ruby took on the attack string that recheck found |
 
-**Try a vulnerable pattern:**
+| recheck shows                         | Meaning                                                  |
+| ------------------------------------- | -------------------------------------------------------- |
+| ✅ Safe (linear / constant)           | No attack string was found, within recheck's limits      |
+| ⚠️ Vulnerable (exponential)           | An attack string was found. The time grows exponentially |
+| ⚠️ Vulnerable (2nd degree polynomial) | An attack string was found. The time grows polynomially  |
+| Unknown                               | recheck could not judge, for example unsupported syntax  |
 
-- Pattern: `(a)\1*$`
+The mark turns into ⛔ when Ruby could not finish the attack string within 1 second either. A
+vulnerable pattern can finish fast on Ruby, which has optimizations that recheck does not model,
+such as the memoization of Ruby 3.2 and later. One fast run does not prove that the pattern is
+safe for every input.
 
-**What to verify:** recheck says `Vulnerable`, and Ruby does not finish within
-1 second. With `^(a|a)*$`, recheck also says `Vulnerable` but Ruby is fast.
+For a vulnerable pattern the tab also shows the **Hotspot**, the part of the pattern to look at,
+and the **Attack string**. **Copy and open recheck** copies the pattern and opens the recheck
+Playground; choose the Ruby dialect there.
+
+### Try it
+
+| Pattern     | Expected                                     |
+| ----------- | -------------------------------------------- |
+| `^a+$`      | Safe (linear)                                |
+| `^(a\|a)*$` | Vulnerable (exponential), Ruby finishes fast |
+| `(a)\1*$`   | ⛔ Vulnerable, Ruby is over 1 second         |
 
 ---
 
-## 11. Permalink / Sharing
+## 12. Permalink
 
-![Permalink button](screenshots/features/gif_permalink.gif)
+![Permalink](screenshots/features/gif_permalink.gif)
 
-Click the **share icon** (↗) in the top-right header to encode the current
-editor state (pattern, test string, options, substitution) into a URL and
-copy it to the clipboard.
+The share icon at the top right copies a link with the pattern, test string, options,
+substitution and the escape checkbox.
 
-The data is after `#` in the URL (`#p=<encoded>`). Browsers do not send this
-part to a server. Visiting the link restores the editor, including the escape
-checkbox. Links in the older `?p=` format still work.
+The data is after `#` in the URL (`#p=<encoded>`). Browsers do not send this part to a server,
+but anyone who has the link can read it. Links in the older `?p=` format still work.
+
+**Try it:** fill in a pattern, copy the link and open it in a new tab.
+
+**Expected:** the editor comes back as it was.
 
 ---
 
-## 12. Quick Reference
+## 13. Language
+
+![Language](screenshots/features/gif_language.gif)
+
+**EN / JP** at the top right switches between English and Japanese.
+
+**Expected:** the page changes language and keeps what you typed.
+
+---
+
+## 14. Quick Reference
 
 ![Quick reference](screenshots/features/gif_quickref.gif)
 
-Scroll to the bottom of the page for a cheat-sheet of Ruby regex syntax —
-character classes, anchors, special characters, quantifiers, and common
-options explained inline.
+The bottom of the page has a cheat sheet of Ruby regexp syntax: character classes, anchors,
+special characters, quantifiers, groups and options. Click a token to copy it.
 
 ---
 
-## Visual Verification Checklist
+## Regenerating the animations
 
-Use the assets above as expected-state reference when verifying a WASM build manually.
-
-| #   | Check                                 | Reference asset                         |
-| --- | ------------------------------------- | --------------------------------------- |
-| 1   | Boot complete, editor ready           | `features/gif_boot.gif`                 |
-| 2   | Basic match highlights                | `features/gif_match.gif`                |
-| 3   | Numbered capture groups               | `features/gif_captures.gif`             |
-| 4   | Named captures (year/month/day)       | `features/named_captures.png`           |
-| 5   | Case-insensitive option (`i`)         | `features/options_case_insensitive.png` |
-| 6   | Railroad diagram renders inline       | `features/gif_diagram.gif`              |
-| 7   | Railroad diagram modal (🔍)           | `features/diagram_modal.png`            |
-| 8   | Substitution with named backreference | `features/gif_substitution.gif`         |
-| 9   | Ruby code snippet (Show / copy)       | `features/gif_snippet.gif`              |
-| 10  | ReDoS check shows a verdict           | `features/gif_redos.gif`                |
-| 11  | Permalink copied to clipboard         | `features/gif_permalink.gif`            |
-| 12  | Quick reference section visible       | `features/gif_quickref.gif`             |
-
-All paths are relative to `docs/screenshots/`.
-To regenerate all screenshots and GIFs after a UI change, run `/screenshot-guide`.
+After a change to the screen, build the WASM app, start the PWA dev server and run
+`node script/capture_screenshots.mjs`. See `/screenshot-guide`.
