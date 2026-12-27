@@ -70,7 +70,7 @@
   - [x] **Octal**: `\0`, `\01`, `\012`
   - [x] **Unicode**: `\uHHHH`, `\u{H+ H+}`
 
-- [x] **Unicode Properties** _(Unicode 15.0.0)_:
+- [x] **Unicode Properties** _(Unicode 18.0.0, except `InCB`)_:
   - [x] **Age**: `\p{Age=5.2}`, `\P{age=7.0}`, `\p{^age=8.0}`
   - [x] **Blocks**: `\p{InArmenian}`, `\P{InKhmer}`, `\p{^InThai}`
   - [x] **Classes**: `\p{Alpha}`, `\P{Space}`, `\p{^Alnum}`

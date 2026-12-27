@@ -1,6 +1,12 @@
 require 'rails_helper'
+require Rails.root.join('script/generate_case_fold_table')
 
 RSpec.describe RegularExpression::CaseFoldTable do
+  # Fails when a Ruby upgrade brings new case pairs: run the generator again.
+  it 'matches the case folding of the running Ruby' do
+    expect(described_class::FOLD_GROUPS).to eq(CaseFoldTableGenerator.groups)
+  end
+
   describe '.single_char_variants' do
     it 'returns uppercase and lowercase for a basic ASCII letter' do
       expect(described_class.single_char_variants('a')).to contain_exactly('A', 'a')

@@ -467,6 +467,13 @@ RSpec.describe RegularExpression::RailroadDiagram do
         expect(svg).to include('\p{L}')
       end
 
+      it 'returns valid SVG for properties added in Unicode 18.0' do
+        ['\p{Age=18.0}', '\p{In_Jurchen}', '\p{Jurchen}', '\p{Seal}'].each do |property|
+          instance = described_class.new(regular_expression: property)
+          expect(instance.generate).to include('<svg'), "#{property}: #{instance.error_message}"
+        end
+      end
+
       it 'returns valid SVG for ASCII escape sequence (a\ec)' do
         svg = described_class.new(regular_expression: 'a\ec').generate
         expect(svg).to include('<svg')
