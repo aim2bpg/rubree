@@ -332,7 +332,7 @@ GEM
       rubocop (~> 1.89)
       rubocop-rspec (~> 3.5)
     ruby-progressbar (1.13.0)
-    ruby_wasm (2.11.0)
+    ruby_wasm (2.11.1)
       logger
     rubyzip (3.9.0)
     securerandom (0.4.1)

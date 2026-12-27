@@ -640,7 +640,8 @@ RSpec.describe "RegularExpressionFlow" do
     it "gives way to a permalink without changing the choice" do
       check box
       visit "#{root_path}?p=#{Base64.urlsafe_encode64({ r: 'a', t: 'a' }.to_json, padding: false)}"
-      expect(page).to have_unchecked_field(box)
+      # Unchecked and with nothing to interpret, the box is hidden.
+      expect(page).to have_unchecked_field(box, visible: :hidden)
 
       visit root_path
       expect(page).to have_checked_field(box)
