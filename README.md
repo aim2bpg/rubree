@@ -20,11 +20,29 @@ Inspired by: https://rubular.com
 | ---- | -------------------------------------------- | -------------------------------------------------- |
 | 1    | Click **Get started**                        | Opens the Terms of Service modal                   |
 | 2    | Click **Agree and Start**                    | Boots the Ruby WASM runtime (~10 s on first visit) |
-| 3    | Enter a regex in **Your regular expression** | Railroad diagram renders instantly                 |
-| 4    | Enter text in **Your test string**           | Matches are highlighted in real time               |
-| 5    | Click 🔍 on the diagram                      | Enlarge the railroad diagram in a modal            |
-| 6    | Enter `\1!` in **Substitution**              | Preview substitution result (`hello! world! foo`)  |
-| 7    | Click the share icon (↗)                     | Copies a permalink to clipboard                    |
+| 3    | Enter a regex in **Your regular expression** | The railroad diagram is drawn                      |
+| 4    | Enter text in **Your test string**           | Matches are highlighted                            |
+| 5    | Enter `\1!` in **Substitution**              | Previews the result of `gsub`                      |
+| 6    | Open the **ReDoS** tab                       | Checks the pattern for catastrophic backtracking   |
+
+## Features
+
+Each one is shown with an animation in the [usage guide](docs/usage-guide.md).
+
+| Feature                                                                   | Summary                                                                         |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [Matching](docs/usage-guide.md#2-matching)                                | Every match, with timing and a 1 second limit                                   |
+| [Display and escapes](docs/usage-guide.md#3-display-and-escape-sequences) | Wrap lines, show invisibles, interpret `\n` and `\t`                            |
+| [Capture groups](docs/usage-guide.md#4-capture-groups)                    | Numbered and [named](docs/usage-guide.md#5-named-captures) groups of each match |
+| [Options](docs/usage-guide.md#6-options)                                  | The `i`, `m` and `x` flags                                                      |
+| [Railroad diagram](docs/usage-guide.md#7-railroad-diagram)                | The structure of the pattern, to enlarge or copy                                |
+| [Substitution](docs/usage-guide.md#8-substitution)                        | Preview of `gsub`                                                               |
+| [Ruby code](docs/usage-guide.md#9-ruby-code)                              | A script that reproduces the screen                                             |
+| [Examples](docs/usage-guide.md#10-examples)                               | Ready-made patterns by category, or a random one                                |
+| [ReDoS check](docs/usage-guide.md#11-redos-check)                         | recheck's analysis next to a measurement on this Ruby                           |
+| [Permalink](docs/usage-guide.md#12-permalink)                             | The editor state in a link                                                      |
+| [Language](docs/usage-guide.md#13-language)                               | English and Japanese                                                            |
+| [Quick reference](docs/usage-guide.md#14-quick-reference)                 | Ruby regexp syntax, click to copy                                               |
 
 ---
 

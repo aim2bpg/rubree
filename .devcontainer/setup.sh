@@ -11,7 +11,8 @@ export NEEDRESTART_MODE=a
 sudo apt-get update -qq
 sudo apt-get install -y \
   build-essential libssl-dev libreadline-dev zlib1g-dev \
-  libffi-dev libyaml-dev libgmp-dev pkg-config libclang-dev
+  libffi-dev libyaml-dev libgmp-dev pkg-config libclang-dev \
+  imagemagick fonts-freefont-ttf
 
 # --- rbenv + Ruby ---
 if [ ! -d "$HOME/.rbenv/.git" ]; then

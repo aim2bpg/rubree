@@ -182,14 +182,7 @@ an already-sandboxed devcontainer.
 
 If Playwright MCP is not connected in the current session, fall back to the manual steps in
 [Test deployment locally (WASM build)](#test-deployment-locally-wasm-build) and verify in
-Chrome yourself, or run the headless script directly:
-
-```bash
-node -e "
-  const { chromium } = require('./node_modules/playwright');
-  // ... or use docs/screenshots/golden-path/ as visual reference for expected state
-"
-```
+Chrome yourself. `docs/screenshots/features/` shows the expected state of each feature.
 
 ---
 
