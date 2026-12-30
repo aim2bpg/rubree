@@ -444,6 +444,15 @@ svg.railroad-diagram g.step-passed > rect:not(.group-box) {
   box-shadow: inset 0 -3px 0 #facc15;
 }
 
+/* What is drawn over the diagram, clipped to it so that it never changes how far the box scrolls. */
+.step-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 /* Where a step that gives up a choice goes back to. */
 .step-arrow {
   position: absolute;

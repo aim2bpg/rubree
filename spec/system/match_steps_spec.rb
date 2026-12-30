@@ -85,11 +85,30 @@ RSpec.describe "Match steps" do
     expect(page).to have_no_css('[data-match-steps-target="counter"]')
   end
 
+  it 'keeps the diagram box the same size from step to step' do
+    # The frame, its tag and the arrows are drawn over the diagram. When they were left to widen what
+    # the box scrolls, a scrollbar came and went from step to step and the page below moved.
+    size = <<~JS
+      (() => {
+        const box = document.querySelector('[data-match-steps-target="diagram"]');
+        return [box.getBoundingClientRect().height, box.scrollWidth, box.scrollHeight].join(' ');
+      })()
+    JS
+    expect(page).to have_css('[data-match-steps-target="counter"]', text: '1 / 11')
+    sizes = [page.evaluate_script(size)]
+    10.times do
+      find('[data-match-steps-target="next"]').click
+      sizes << page.evaluate_script(size)
+    end
+
+    expect(sizes.uniq.size).to eq(1)
+  end
+
   it 'leaves the lit box out of the enlarged diagram' do
     find('[data-match-steps-target="next"]').click
     find('button[data-action="click->diagram-modal#open"]').click
 
     expect(page).to have_css('[data-diagram-modal-target="content"] svg')
-    expect(page).to have_no_css('[data-diagram-modal-target="content"] .step-halo')
+    expect(page).to have_no_css('[data-diagram-modal-target="content"] .step-layer')
   end
 end
