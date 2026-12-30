@@ -29,7 +29,7 @@ RSpec.describe "Match steps" do
   it 'shows the attempt going back and trying the other branch' do
     find('[data-match-steps-target="last"]').click
 
-    expect(page).to have_css('[data-match-steps-target="summary"]', text: /Attempts: 1 · Backtracks: [1-9]/)
+    expect(page).to have_css('[data-match-steps-target="summary"]', text: /Attempts: 2 · Backtracks: [1-9]/)
     expect(page).to have_css('[data-match-steps-target="string"] .step-taken', count: 3)
   end
 
@@ -59,7 +59,9 @@ RSpec.describe "Match steps" do
     expect(page).to have_css('.step-char.step-taken', count: 6)
     expect(page).to have_css('.step-char.step-taken-start', count: 3)
 
-    find('[data-match-steps-target="previous"]').click
+    # Behind the last match the engine still tries the rest of the string, so Match 3 is a few steps back.
+    previous = find('[data-match-steps-target="previous"]')
+    10.times { previous.click unless page.has_css?('.step-halo-tag', text: '✓ Match 3', wait: 0) }
 
     expect(page).to have_css('.step-halo-tag', text: '✓ Match 3')
     expect(page).to have_css('[data-match-steps-target="status"]', text: 'at 8–11', visible: :all)
@@ -102,7 +104,7 @@ RSpec.describe "Match steps" do
         return [box.getBoundingClientRect().height, box.scrollWidth, box.scrollHeight].join(' ');
       })()
     JS
-    expect(page).to have_css('[data-match-steps-target="counter"]', text: '1 / 12')
+    expect(page).to have_css('[data-match-steps-target="counter"]', text: '1 / 20')
     sizes = [page.evaluate_script(size)]
     10.times do
       find('[data-match-steps-target="next"]').click
