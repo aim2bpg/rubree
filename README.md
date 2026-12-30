@@ -36,6 +36,7 @@ Each one is shown with an animation in the [usage guide](docs/usage-guide.md).
 | [Capture groups](docs/usage-guide.md#4-capture-groups)                    | Numbered and [named](docs/usage-guide.md#5-named-captures) groups of each match |
 | [Options](docs/usage-guide.md#6-options)                                  | The `i`, `m` and `x` flags                                                      |
 | [Railroad diagram](docs/usage-guide.md#7-railroad-diagram)                | The structure of the pattern, to enlarge or copy                                |
+| [Match steps](docs/usage-guide.md#match-steps)                            | A step-by-step replay of the match, under the diagram                           |
 | [Substitution](docs/usage-guide.md#8-substitution)                        | Preview of `gsub`                                                               |
 | [Ruby code](docs/usage-guide.md#9-ruby-code)                              | A script that reproduces the screen                                             |
 | [Examples](docs/usage-guide.md#10-examples)                               | Ready-made patterns by category, or a random one                                |
@@ -134,8 +135,8 @@ When accessing Rubree from Safari or Firefox, you will see a warning banner with
 ## Roadmap
 
 Rubree already covers the core editing/visualization/sharing experience — pattern matching,
-capture groups, railroad diagrams, substitution preview, Ruby code snippets, permalinks, and
-ReDoS checks. For the full feature checklist and the supported `Regexp::Parser` syntax scope used
+capture groups, railroad diagrams, a step-by-step replay of the match, substitution preview, Ruby
+code snippets, permalinks, and ReDoS checks. For the full feature checklist and the supported `Regexp::Parser` syntax scope used
 for railroad diagram generation, see [Roadmap](docs/roadmap.md).
 
 ## Contributing
