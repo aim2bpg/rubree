@@ -37,7 +37,9 @@ atomic groups and possessive repeats) is walked by the matcher itself.
 
 Matches are found the way `String#scan` finds them: the next search starts where the last match
 ended, or one character on after an empty match. The failed tries after the last match only show
-that there is no other one, so they are left out, unless nothing matched at all.
+that there is no other one, so they are left out, unless nothing matched at all. The replay ends
+with a step of its own instead (`Done` with the number of matches, `No match`, or `Stopped`), which
+the UI adds after the trace, so that it does not look cut short on the last match.
 
 ### The diagram
 

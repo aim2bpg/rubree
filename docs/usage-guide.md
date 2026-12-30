@@ -179,9 +179,10 @@ string always agree. See [Match steps](match-steps.md) for how it works and wher
 - The buttons, the slider and the arrow keys move a step at a time; the play button replays at
   0.5×, 1×, 2× or 4×
 - The frame in the diagram says what the step is: **Try**, **OK**, **Fail**, **Back** (a choice is
-  given up because what follows failed) or **Match**. On a **Back**, a dashed frame shows where
+  given up because what follows failed) or **Match**, and **Done** when the search is over. On a **Back**, a dashed frame shows where
   the match goes back to
-- The left bar of the diagram lights when an attempt starts, and the right bar when a match ends
+- The left bar of the diagram lights when an attempt starts, and the right bar when a match ends and
+  when the search is done, which marks every match together and counts them
 - Every match is replayed, the way `scan` finds them. The ones already found stay marked
 - Attempts and backtracks are counted at the end, so a pattern that backtracks a lot shows it
 
