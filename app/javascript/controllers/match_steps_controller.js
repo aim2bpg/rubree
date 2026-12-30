@@ -478,7 +478,13 @@ export default class extends Controller {
     );
     const next = this.steps[this.index + 1];
     const to = next ? this.pointedAt(next[2], next[3], next[4], next[6]) : null;
-    const show = kind === "back" && from && to && from !== to;
+    // Nor when the search is over: that step is not a place to go back to, only the end of the replay.
+    const show =
+      kind === "back" &&
+      from &&
+      to &&
+      from !== to &&
+      !FINAL_KINDS.includes(next[4]);
     this.arrow.classList.toggle("step-arrow-hidden", !show);
     this.goal.classList.toggle("step-arrow-hidden", !show);
     if (!show) return;
@@ -506,6 +512,9 @@ export default class extends Controller {
     };
     const a = place(from);
     const b = place(to);
+    // Both ends of the arrow stay in view when they fit, so that it is seen to land.
+    const left = Math.min(a.x - a.w, b.x - b.w);
+    this.keepInView(left, Math.max(a.x + a.w, b.x + b.w) - left);
     Object.assign(this.goal.style, {
       left: `${b.x - b.w - 3}px`,
       top: `${b.y - b.h - 3}px`,

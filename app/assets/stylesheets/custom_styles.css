@@ -359,8 +359,9 @@ svg.railroad-diagram rect.group-box {
   opacity: 0;
 }
 
-/* The way through the pattern so far: a box that took a character is tinted until it gives it back. */
-svg.railroad-diagram g.step-passed > rect:not(.group-box) {
+/* The way through the pattern so far: a box that took a character is tinted until it gives it back.
+   A repeated box is wrapped in the box of its repeat, so the rect is not always a direct child. */
+svg.railroad-diagram g.step-passed rect:not(.group-box) {
   fill: #86efac;
   transition: fill 0.2s;
 }

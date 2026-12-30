@@ -40,6 +40,43 @@ RSpec.describe "Match steps" do
     expect(page).to have_css('.step-goal:not(.step-arrow-hidden)')
   end
 
+  it 'does not point an arrow at the end of the replay when the last attempt gives up' do
+    fill_in 'regular_expression[regular_expression]', with: '\d+/'
+    fill_in 'regular_expression[test_string]', with: '1/ 2'
+    expect(page).to have_css('[data-match-steps-target="counter"]', text: %r{\A1 / \d+\z})
+    # The last trace step is the attempt giving up; the Done step after it is not somewhere to go back to.
+    find('[data-match-steps-target="last"]').click
+    find('[data-match-steps-target="previous"]').click
+
+    expect(page).to have_css('.step-halo.step-back .step-halo-tag', text: 'Back')
+    expect(page).to have_no_css('.step-goal:not(.step-arrow-hidden)')
+  end
+
+  it 'tints a repeated box as well as a plain one once the attempt has taken a character with it' do
+    fill_in 'regular_expression[regular_expression]', with: '\d{1,2}/\d'
+    fill_in 'regular_expression[test_string]', with: '12/3'
+    expect(page).to have_css('[data-match-steps-target="counter"]', text: %r{\A1 / \d+\z})
+    find('[data-match-steps-target="last"]').click
+    # The engine tries the end of the string once more after the match, which clears the way through.
+    previous = find('[data-match-steps-target="previous"]')
+    5.times { previous.click unless page.has_css?('.step-halo-tag', text: '✓ Match', wait: 0) }
+
+    fills = <<~JS
+      [...document.querySelectorAll('svg.railroad-diagram g.step-passed rect:not(.group-box)')]
+        .map((rect) => getComputedStyle(rect).fill)
+    JS
+    # The fill eases in over 0.2 s.
+    tinted = nil
+    30.times do
+      tinted = page.evaluate_script(fills)
+      break if tinted.size == 3 && tinted.uniq == ['rgb(134, 239, 172)']
+
+      sleep 0.1
+    end
+
+    expect(tinted).to eq(['rgb(134, 239, 172)'] * 3)
+  end
+
   it 'ends with a step that says the search is over, and lights the right bar' do
     find('[data-match-steps-target="last"]').click
 
