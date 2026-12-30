@@ -885,4 +885,25 @@ RSpec.describe RegularExpression::RailroadDiagram do
       it { is_expected.to be_nil }
     end
   end
+
+  describe 'where each box sits in the pattern' do
+    def spans(pattern)
+      svg = described_class.new(regular_expression: pattern).generate
+      svg.scan(/data-te="(\d+)" data-ts="(\d+)"|data-ts="(\d+)" data-te="(\d+)"/).map do |a, b, c, d|
+        [(b || c).to_i, (a || d).to_i]
+      end
+    end
+
+    it 'marks a box with the offsets of the part of the pattern it draws' do
+      expect(spans('(a|bc)d')).to include([0, 7], [0, 6], [1, 2], [3, 5], [6, 7])
+    end
+
+    it 'covers a quantifier with the box that repeats' do
+      expect(spans('ab+c')).to include([1, 3])
+    end
+
+    it 'gives a run of merged literals the span of the whole run' do
+      expect(spans('abc\\d')).to include([0, 3])
+    end
+  end
 end

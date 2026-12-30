@@ -51,7 +51,7 @@ class RegularExpression
         ],
         attributes: %w[
           d fill stroke x y cx cy r width height viewBox xmlns class type
-          transform text-anchor font stroke-width rx ry
+          transform text-anchor font stroke-width rx ry data-ts data-te
         ]
       )
     end

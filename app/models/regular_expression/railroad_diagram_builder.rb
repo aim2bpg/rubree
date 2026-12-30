@@ -104,8 +104,34 @@ class RegularExpression
       nodes.size == 1 ? nodes.first : RailroadDiagrams::Sequence.new(*nodes)
     end
 
+    # A run of literals drawn as one box. It keeps where the run begins and ends in the pattern.
+    MergedLiteral = Struct.new(:text, :starts_at, :ends_at)
+
+    # Every box carries where it sits in the pattern, as data-ts and data-te (offsets in the source,
+    # the end excluded), so that a step of a match can light the box that took it.
     def ast_to_railroad(ast)
+      tag_span(build_railroad_node(ast), ast)
+    end
+
+    def tag_span(node, ast)
+      starts_at, ends_at = span_of(ast)
+      return node if starts_at.nil? || !node.respond_to?(:attrs)
+
+      node.attrs["data-ts"] = starts_at.to_s
+      node.attrs["data-te"] = ends_at.to_s
+      node
+    end
+
+    def span_of(ast)
+      case ast
+      when MergedLiteral then [ast.starts_at, ast.ends_at]
+      when Regexp::Expression::Base then [ast.starts_at, ast.starts_at + ast.full_length]
+      end
+    end
+
+    def build_railroad_node(ast)
       return RailroadDiagrams::Terminal.new("\"#{escape_literal_text(ast)}\"") if ast.is_a?(String)
+      return RailroadDiagrams::Terminal.new("\"#{escape_literal_text(ast.text)}\"") if ast.is_a?(MergedLiteral)
 
       case ast
       when Regexp::Expression::Quantifier
@@ -398,11 +424,12 @@ class RegularExpression
     end
 
     def merge_literal_buffer(buffer)
-      buffer.map do |e|
+      text = buffer.map do |e|
         # EscapeSequence::Literal text is the raw source (e.g. "\!" or "\\");
         # strip only the leading backslash. Plain Literal text has no backslash.
         e.is_a?(Regexp::Expression::EscapeSequence::Literal) ? e.text[1..].to_s : e.text
       end.join
+      MergedLiteral.new(text, buffer.first.starts_at, buffer.last.starts_at + buffer.last.full_length)
     end
 
     def ast_to_railroad_sequence(expressions)
