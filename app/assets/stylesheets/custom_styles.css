@@ -315,3 +315,156 @@ svg.railroad-diagram rect.group-box {
   display: flex;
   pointer-events: auto;
 }
+
+/* Match steps: made to be watched while it plays, so it moves rather than blinks.
+   One colour per kind of step, used only for small things (the frame, an underline, a mark):
+   blue (trying), green (took it), red (failed), yellow (going back). */
+.step-try {
+  --step: #3b82f6;
+  --step-text: #60a5fa;
+}
+.step-ok {
+  --step: #16a34a;
+  --step-text: #4ade80;
+}
+.step-fail {
+  --step: #dc2626;
+  --step-text: #f87171;
+}
+.step-back {
+  --step: #facc15;
+  --step-text: #facc15;
+}
+
+/* The frame over the railroad box. It glides from box to box instead of coming and going. */
+.step-halo {
+  position: absolute;
+  pointer-events: none;
+  border: 3px solid var(--step);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--step) 16%, transparent);
+  transition:
+    left var(--step-ms, 200ms) ease,
+    top var(--step-ms, 200ms) ease,
+    width var(--step-ms, 200ms) ease,
+    height var(--step-ms, 200ms) ease,
+    border-color 0.2s,
+    background-color 0.2s,
+    opacity 0.2s;
+}
+.step-halo-still {
+  transition: none;
+}
+.step-halo-hidden {
+  opacity: 0;
+}
+
+/* The way through the pattern so far: a box that took a character is tinted until it gives it back. */
+svg.railroad-diagram g.step-passed > rect:not(.group-box) {
+  fill: #86efac;
+  transition: fill 0.2s;
+}
+
+/* Where the step is in the pattern text: a quiet row that does not move. */
+.step-pattern {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.step-at {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--step) 22%, transparent);
+  color: #fff;
+  box-shadow: inset 0 -2px 0 var(--step);
+}
+
+.step-string {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.step-char {
+  position: relative;
+  display: inline-block;
+  min-width: 0.9ch;
+  white-space: pre;
+  /* The match result sets its range on a plain line; keep the same height and padding. */
+  padding-block: 2px;
+  margin-block: -2px; /* so that the padding does not make the line taller */
+  line-height: 1.15;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+/* What the attempt has taken: the same blue as the match result. */
+.step-taken {
+  background: #bfdbfe;
+  color: #1e40af;
+}
+.step-taken-start {
+  padding-left: 2px;
+  border-top-left-radius: 2px;
+  border-bottom-left-radius: 2px;
+}
+.step-taken-end {
+  padding-right: 2px;
+  border-top-right-radius: 2px;
+  border-bottom-right-radius: 2px;
+}
+.step-reached {
+  box-shadow: inset 0 -2px 0 #facc15;
+}
+.step-cursor::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 2px;
+  bottom: 2px;
+  width: 3px;
+  border-radius: 1px;
+  background: #3b82f6;
+}
+/* The character the step is about, marked with an underline and a tint rather than a block of colour. */
+.step-mark-ok {
+  box-shadow: inset 0 -3px 0 #16a34a;
+}
+.step-mark-fail {
+  background: rgb(220 38 38 / 0.4);
+  color: #fecaca;
+  box-shadow: inset 0 -3px 0 #dc2626;
+}
+.step-mark-back {
+  background: rgb(250 204 21 / 0.28);
+  color: #fef08a;
+  box-shadow: inset 0 -3px 0 #facc15;
+}
+
+/* The kind of step: its mark and its word in one pill, a fixed width so that what follows does not shift. */
+.step-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 5.75rem;
+  height: 1.75rem;
+  padding: 0 0.625rem;
+  border: 1px solid color-mix(in srgb, var(--step) 55%, transparent);
+  border-radius: 0.375rem;
+  background: color-mix(in srgb, var(--step) 16%, #111827);
+  color: var(--step-text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.step-pill-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-halo,
+  .step-char {
+    transition: none;
+  }
+}

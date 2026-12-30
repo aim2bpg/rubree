@@ -35,3 +35,7 @@ application.register("regexp-form", RegexpFormController);
 import RecheckController from "./recheck_controller";
 
 application.register("recheck", RecheckController);
+
+import MatchStepsController from "./match_steps_controller";
+
+application.register("match-steps", MatchStepsController);

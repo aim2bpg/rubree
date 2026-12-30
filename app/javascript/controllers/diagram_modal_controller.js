@@ -17,7 +17,12 @@ export default class extends Controller {
       pattern = event.currentTarget.getAttribute("data-pattern") || "";
       options = event.currentTarget.getAttribute("data-options") || "";
     }
-    const svgHtml = this.sourceTarget.innerHTML;
+    // The box a match step lights is not part of the diagram.
+    const source = this.sourceTarget.cloneNode(true);
+    for (const halo of source.querySelectorAll(".step-halo")) halo.remove();
+    for (const g of source.querySelectorAll(".step-passed"))
+      g.classList.remove("step-passed");
+    const svgHtml = source.innerHTML;
     let labelHtml = "";
     if (pattern) {
       const escapeHtml = (str) =>

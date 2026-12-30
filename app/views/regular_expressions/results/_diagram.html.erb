@@ -57,13 +57,17 @@
         </div>
       </div>
 
-      <div
-        data-controller="drag-scroll"
-        data-drag-scroll-horizontal-only-value="true"
-        class="w-full overflow-auto whitespace-nowrap cursor-grab active:cursor-grabbing border border-gray-600 rounded p-2 bg-gray-800 max-h-[400px]"
-        data-diagram-modal-target="source"
-        data-recheck-target="diagramBox">
-        <%= regular_expression.diagram_svg %>
+      <div data-controller="match-steps" class="flex flex-col space-y-2">
+        <div
+          data-controller="drag-scroll"
+          data-drag-scroll-horizontal-only-value="true"
+          class="relative w-full overflow-auto whitespace-nowrap cursor-grab active:cursor-grabbing border border-gray-600 rounded p-2 bg-gray-800 max-h-[400px]"
+          data-diagram-modal-target="source"
+          data-recheck-target="diagramBox"
+          data-match-steps-target="diagram">
+          <%= regular_expression.diagram_svg %>
+        </div>
+        <%= render "regular_expressions/results/match_steps", regular_expression: regular_expression %>
       </div>
 
     <% else %>

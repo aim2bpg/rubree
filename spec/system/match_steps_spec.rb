@@ -1,0 +1,76 @@
+require 'rails_helper'
+
+RSpec.describe "Match steps" do
+  def steps_counter
+    find('[data-match-steps-target="counter"]').text
+  end
+
+  before do
+    visit root_path
+    fill_in 'regular_expression[regular_expression]', with: '(a|ab)c'
+    fill_in 'regular_expression[test_string]', with: 'abc'
+  end
+
+  it 'starts at the first step, with the left bar of the diagram lit' do
+    expect(page).to have_css('[data-match-steps-target="counter"]', text: %r{\A1 / \d+\z})
+    expect(page).to have_css('.step-halo.step-try:not(.step-halo-hidden)')
+    expect(page).to have_css('[data-match-steps-target="string"] .step-cursor', text: 'a')
+  end
+
+  it 'moves a step at a time and marks the part of the pattern that takes it' do
+    find('[data-match-steps-target="next"]').click
+    find('[data-match-steps-target="next"]').click
+
+    expect(steps_counter).to start_with('3 /')
+    expect(page).to have_css('.step-halo.step-ok:not(.step-halo-hidden)')
+    expect(page).to have_css('[data-match-steps-target="pattern"] .step-at', text: 'a')
+  end
+
+  it 'shows the attempt going back and trying the other branch' do
+    find('[data-match-steps-target="last"]').click
+
+    expect(page).to have_css('[data-match-steps-target="status"]', text: /Attempts: 1 · Backtracks: [1-9]/)
+    expect(page).to have_css('[data-match-steps-target="string"] .step-taken', count: 3)
+  end
+
+  it 'ends with a step that says it matched, and lights the right bar' do
+    find('[data-match-steps-target="last"]').click
+
+    expect(page).to have_css('[data-match-steps-target="status"] .step-pill.step-ok', text: 'Matched')
+    expect(page).to have_css('[data-match-steps-target="status"]', text: 'at 0–3')
+    expect(page).to have_css('.step-halo.step-ok:not(.step-halo-hidden)')
+  end
+
+  it 'ends with a step that says nothing matched' do
+    fill_in 'regular_expression[regular_expression]', with: 'zzz'
+    find('[data-match-steps-target="last"]').click
+
+    expect(page).to have_css('[data-match-steps-target="status"] .step-pill.step-fail', text: 'No match')
+    expect(page).to have_css('.step-halo.step-halo-hidden', visible: :all)
+  end
+
+  it 'moves with the arrow keys while a step button has focus' do
+    find('[data-match-steps-target="next"]').click
+    find('[data-match-steps-target="next"]').send_keys(:right)
+
+    expect(steps_counter).to start_with('3 /')
+    find('[data-match-steps-target="next"]').send_keys(:left)
+
+    expect(steps_counter).to start_with('2 /')
+  end
+
+  it 'says why there are no steps for a pattern it cannot trace' do
+    fill_in 'regular_expression[regular_expression]', with: '(?<!x)abc'
+
+    expect(page).to have_text('Steps are not shown for this pattern yet (lookbehind).')
+    expect(page).to have_no_css('[data-match-steps-target="counter"]')
+  end
+
+  it 'leaves the lit box out of the enlarged diagram' do
+    find('[data-match-steps-target="next"]').click
+    find('button[data-action="click->diagram-modal#open"]').click
+
+    expect(page).to have_css('[data-diagram-modal-target="content"] svg')
+    expect(page).to have_no_css('[data-diagram-modal-target="content"] .step-halo')
+  end
+end
