@@ -1,7 +1,7 @@
 ---
 
 name: frontend-patterns
-description: Rubree's frontend conventions — when to use Alpine.js vs Stimulus, how Turbo Frame and form submission work, ERB whitespace rules for preformatted output, inline helper methods, and SVG safety. Use when writing or reviewing Stimulus controllers, Alpine.js components, ERB templates, Turbo Frames, or anything that touches the client-side rendering pipeline.
+description: Rubree's frontend conventions — when to use Alpine.js vs Stimulus, how Turbo Frame and form submission work, how a Stimulus controller lives beside a re-rendered frame, drawing over a scrolling box, ERB whitespace rules for preformatted output, inline helper methods, and SVG safety. Use when writing or reviewing Stimulus controllers, Alpine.js components, ERB templates, Turbo Frames, or anything that touches the client-side rendering pipeline.
 ---
 
 # Frontend Patterns
@@ -52,6 +52,39 @@ only the results panel updates — no full page reload.
 than 300 ms (`regexp_form_controller.js` sets a `setTimeout(..., 300)` before showing the
 overlay). Fast WASM responses complete before the timer fires, so there is no spinner flash on
 typical inputs. The timeout is cancelled on `turbo:frame-render` for the `regexp` frame.
+
+## A Stimulus controller beside a re-rendered frame
+
+The results frame is replaced on every submit, so a controller that works on its content (the
+`match-steps` replay is the example) lives with these facts:
+
+- **Target callbacks fire before `connect()`.** `[name]TargetConnected` runs first, so state that
+  the callback needs (an index, a timer) must be set up in the callback itself, or in a `setup()`
+  it calls, not in `connect()`. Reading a field that `connect()` was going to set gives an
+  `undefined` error that only shows when the frame is rendered, not on page load.
+- **State does not survive a render.** The replay goes back to its first step whenever the input
+  changes. That is by design; don't try to carry the position over.
+- **Stimulus values only reach the controller's own element.** When the data sits in a partial
+  outside it, put it in a `data-*` attribute as JSON on the element that holds it and parse it in
+  the controller (`data-trace`, `data-messages`).
+- **Shared selectors are other specs' contract.** Existing system specs find some elements by
+  tag and class (`code.text-white`, `div.bg-gray-900.whitespace-pre-wrap`). New UI that sits
+  next to them must not reuse those classes: use its own class and put the styling in CSS.
+
+## Drawing over a scrolling box
+
+An absolutely positioned child of a box that scrolls (`overflow: auto`) counts in what the box can
+scroll. A frame, a tag or an arrow drawn at the edge of a diagram widened it, so a horizontal
+scrollbar came and went from step to step. With classic scrollbars (Windows, Linux) that moves the
+whole page by about 15px; macOS overlay scrollbars hide it. A click on a button below can then
+miss.
+
+Put what is drawn over the content in one layer sized to the content and clipped to it
+(`overflow: hidden`, `pointer-events: none`), so that nothing it draws changes the scroll size.
+`.step-layer` in `custom_styles.css` is the example. Anything that clones the content (the
+enlarged diagram) has to remove that layer.
+
+## ERB whitespace in preformatted output
 
 ## ERB whitespace in preformatted output
 
@@ -110,6 +143,10 @@ ActionController::Base.helpers.sanitize(
 # ❌ never do this — bypasses XSS protection on user-influenced SVG content
 raw(regular_expression.diagram_svg)
 ```
+
+An attribute the page needs on the SVG (such as `data-ts` / `data-te`, which tell the match steps
+where a box sits in the pattern) has to be added to this allowlist, or it is stripped without any
+error and the feature quietly does nothing.
 
 ---
 
