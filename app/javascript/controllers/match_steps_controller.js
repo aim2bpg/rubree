@@ -37,6 +37,7 @@ const SPEEDS = [
   { factor: 0.5, label: "2×" },
   { factor: 0.25, label: "4×" },
 ];
+const SVG_NS = "http://www.w3.org/2000/svg";
 const ICONS = {
   try: "→",
   ok: "✓",
@@ -78,6 +79,7 @@ export default class extends Controller {
     "pattern",
     "string",
     "status",
+    "summary",
   ];
 
   disconnect() {
@@ -302,7 +304,22 @@ export default class extends Controller {
     this.halo = document.createElement("div");
     this.halo.className = "step-halo";
     this.halo.setAttribute("aria-hidden", "true");
-    this.diagramTarget.append(this.halo);
+    // The kind of step, written on the frame itself so that the eye does not have to leave the diagram.
+    this.haloTag = document.createElement("span");
+    this.haloTag.className = "step-halo-tag";
+    this.halo.append(this.haloTag);
+    // An arrow from the frame to where the match goes back to, drawn while a step gives up a choice.
+    this.arrow = document.createElementNS(SVG_NS, "svg");
+    this.arrow.setAttribute("class", "step-arrow");
+    this.arrow.setAttribute("aria-hidden", "true");
+    this.arrowLine = document.createElementNS(SVG_NS, "path");
+    this.arrowHead = document.createElementNS(SVG_NS, "path");
+    this.arrow.append(this.arrowLine, this.arrowHead);
+    // And a dashed frame on the place it goes back to, which also shows it when the boxes are close.
+    this.goal = document.createElement("div");
+    this.goal.className = "step-goal";
+    this.goal.setAttribute("aria-hidden", "true");
+    this.diagramTarget.append(this.arrow, this.goal, this.halo);
   }
 
   // ---- drawing a step ----
@@ -339,6 +356,7 @@ export default class extends Controller {
       LOOKS_LIKE[kind],
       initial,
     );
+    this.renderArrow(kind);
     this.renderString(
       attempt,
       pos,
@@ -383,11 +401,10 @@ export default class extends Controller {
   }
 
   // What a step points at in the diagram: the left bar when an attempt starts, the right bar when the
-  // match is done, otherwise the smallest box that holds its part of the pattern.
+  // search is over (a match, none, or stopped), otherwise the smallest box that holds its part of the pattern.
   pointedAt(ts, te, kind, note) {
     if (note === "start") return this.startEnd;
-    if (kind === "done") return this.finishEnd;
-    if (FINAL_KINDS.includes(kind)) return null;
+    if (FINAL_KINDS.includes(kind)) return this.finishEnd;
     return this.boxFor(ts, te)?.g ?? null;
   }
 
@@ -420,6 +437,85 @@ export default class extends Controller {
       height: `${rect.height + pad * 2}px`,
     });
     if (!initial) this.keepInView(left, rect.width);
+  }
+
+  // While a step gives up a choice, an arrow runs from its frame to the one the match goes back to,
+  // which is where the next step is. There is none when it goes back within the same box.
+  renderArrow(kind) {
+    if (!this.arrow) return;
+    const from = this.pointedAt(
+      ...this.steps[this.index].slice(2, 4),
+      kind,
+      this.steps[this.index][6],
+    );
+    const next = this.steps[this.index + 1];
+    const to = next ? this.pointedAt(next[2], next[3], next[4], next[6]) : null;
+    const show = kind === "back" && from && to && from !== to;
+    this.arrow.classList.toggle("step-arrow-hidden", !show);
+    this.goal.classList.toggle("step-arrow-hidden", !show);
+    if (!show) return;
+
+    const container = this.diagramTarget;
+    const frame = container.getBoundingClientRect();
+    const place = (target) => {
+      const rect = target.getBoundingClientRect();
+      return {
+        x:
+          rect.left -
+          frame.left -
+          container.clientLeft +
+          container.scrollLeft +
+          rect.width / 2,
+        y:
+          rect.top -
+          frame.top -
+          container.clientTop +
+          container.scrollTop +
+          rect.height / 2,
+        w: rect.width / 2 + HALO_PADDING,
+        h: rect.height / 2 + HALO_PADDING,
+      };
+    };
+    const a = place(from);
+    const b = place(to);
+    Object.assign(this.goal.style, {
+      left: `${b.x - b.w - 3}px`,
+      top: `${b.y - b.h - 3}px`,
+      width: `${b.w * 2 + 6}px`,
+      height: `${b.h * 2 + 6}px`,
+    });
+    // Where the straight line between the centres leaves one box and enters the other.
+    const edge = (box, dx, dy) => {
+      const k = Math.min(
+        dx ? box.w / Math.abs(dx) : Infinity,
+        dy ? box.h / Math.abs(dy) : Infinity,
+      );
+      return { x: box.x + dx * k, y: box.y + dy * k };
+    };
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const start = edge(a, dx, dy);
+    const end = edge(b, -dx, -dy);
+    // The curve bows up, away from the line of boxes, by a fifth of its length.
+    const length = Math.hypot(end.x - start.x, end.y - start.y);
+    const midX = (start.x + end.x) / 2;
+    const midY = Math.max(6, (start.y + end.y) / 2 - Math.max(14, length / 5));
+    const angle = Math.atan2(end.y - midY, end.x - midX);
+    const spread = 0.45;
+    const tip = 9;
+    const wing = (sign) =>
+      `${end.x - tip * Math.cos(angle + sign * spread)},${end.y - tip * Math.sin(angle + sign * spread)}`;
+
+    this.arrow.style.width = `${container.scrollWidth}px`;
+    this.arrow.style.height = `${container.scrollHeight}px`;
+    this.arrowLine.setAttribute(
+      "d",
+      `M${start.x},${start.y} Q${midX},${midY} ${end.x},${end.y}`,
+    );
+    this.arrowHead.setAttribute(
+      "d",
+      `M${end.x},${end.y} L${wing(-1)} L${wing(1)} Z`,
+    );
   }
 
   // Scrolls the diagram only when the frame would leave the part that shows.
@@ -493,33 +589,20 @@ export default class extends Controller {
     return this.format(this.messages[key] || key, { n });
   }
 
-  // One line: what kind of step it is, as a pill (its mark and its word, always the same width), and
-  // one short note. What the step is about is not said again here: the pattern row above marks it
-  // and the diagram frames it.
+  // The kind of step is written as a tag on the frame in the diagram. The same words, with the note,
+  // go to the hidden status line, for a screen reader. Nothing else is said on screen: the pattern
+  // row and the string already show where the step is.
   renderStatus(pos, kind, node, note) {
-    const element = (tag, className, text) => {
-      const e = document.createElement(tag);
-      e.className = className;
-      if (text !== undefined) e.textContent = text;
-      return e;
-    };
-    const pill = element("span", `step-pill step-${LOOKS_LIKE[kind]}`);
-    const icon = element("span", "step-pill-icon", ICONS[kind]);
-    icon.setAttribute("aria-hidden", "true");
-    pill.append(icon, element("span", "", this.messages[kind]));
-
-    const row = element("div", "flex flex-wrap items-center gap-x-3 gap-y-1");
-    row.append(
-      pill,
-      element(
-        "span",
-        "text-xs text-gray-400",
-        this.note(pos, kind, node, note),
-      ),
-    );
-    // At the end, the totals sit at the right of the same line, so that the panel does not grow.
-    if (this.index === this.steps.length - 1) row.append(this.summary());
-    this.statusTarget.replaceChildren(row);
+    const m = this.messages;
+    let word = m[kind];
+    if (kind === "done" && this.trace.matches.length > 1)
+      word = this.format(m.nth, {
+        number: this.doneAt.indexOf(this.index) + 1,
+      });
+    if (this.haloTag) this.haloTag.textContent = `${ICONS[kind]} ${word}`;
+    this.statusTarget.textContent = `${word}: ${this.note(pos, kind, node, note)}`;
+    this.summaryTarget.textContent =
+      this.index === this.steps.length - 1 ? this.summary() : "";
   }
 
   // What is worth saying beyond the kind: which choice or repeat it is (or else what kind of part,
@@ -529,11 +612,7 @@ export default class extends Controller {
     const t = this.trace;
     if (kind === "done") {
       const [from, to] = this.steps[this.index];
-      const where = this.format(m.found, { from, to });
-      // The count only matters when there is more than one.
-      return t.matches.length > 1
-        ? `${this.format(m.nth, { number: this.doneAt.indexOf(this.index) + 1 })} · ${where}`
-        : where;
+      return this.format(m.found, { from, to });
     }
     if (kind === "none") return m.exhausted;
     if (kind === "stop")
@@ -550,14 +629,11 @@ export default class extends Controller {
 
   summary() {
     const m = this.messages;
-    const line = document.createElement("span");
-    line.className = "ml-auto text-xs text-gray-500";
     const attempts = new Set(this.trace.steps.map((s) => s[0])).size;
     const backtracks = this.trace.steps.filter((s) => s[4] === "back").length;
-    line.textContent = [
+    return [
       this.format(m.attempts, { count: attempts }),
       this.format(m.backtracks, { count: backtracks }),
     ].join(" · ");
-    return line;
   }
 }

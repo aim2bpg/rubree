@@ -15,7 +15,10 @@
       class="flex flex-col space-y-2 border-t border-gray-700 pt-2 outline-none">
       <div class="flex items-center justify-between gap-2">
         <span class="text-sm font-bold text-white whitespace-nowrap"><%= t("regular_expressions.match_steps.label") %></span>
-        <span class="text-xs text-gray-400 font-mono" data-match-steps-target="counter" aria-live="off"></span>
+        <span class="flex items-baseline gap-3 text-xs">
+          <span class="text-gray-500" data-match-steps-target="summary"></span>
+          <span class="text-gray-400 font-mono" data-match-steps-target="counter" aria-live="off"></span>
+        </span>
       </div>
 
       <div class="flex items-center gap-1" role="group" aria-label="<%= t("regular_expressions.match_steps.label") %>">
@@ -40,11 +43,11 @@
         <input type="range" min="0" value="0" step="1" autocomplete="off" data-match-steps-target="seek" data-action="input->match-steps#seek" aria-label="<%= t("regular_expressions.match_steps.position") %>" class="flex-1 min-w-0 ml-2 h-1 accent-blue-400 cursor-pointer">
       </div>
 
-      <%# One panel for where the step is in the pattern, where it is in the string, and what it is. %>
+      <%# One panel for where the step is in the pattern and in the string. What kind of step it is, is written on the frame in the diagram. %>
       <div class="border border-gray-700 bg-gray-900 rounded divide-y divide-gray-800">
         <div class="step-pattern font-mono text-gray-500 max-h-16 overflow-auto px-4 py-2" data-match-steps-target="pattern" aria-hidden="true"></div>
         <div class="step-string font-mono text-sm leading-tight text-white max-h-40 overflow-auto px-4 py-4" data-match-steps-target="string" aria-hidden="true"></div>
-        <div class="min-h-[2.75rem] px-4 py-2 text-gray-300" data-match-steps-target="status" role="status" aria-live="polite"></div>
+        <div class="sr-only" data-match-steps-target="status" role="status" aria-live="polite"></div>
       </div>
     </div>
   <% end %>

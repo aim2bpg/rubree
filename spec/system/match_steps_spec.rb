@@ -29,15 +29,22 @@ RSpec.describe "Match steps" do
   it 'shows the attempt going back and trying the other branch' do
     find('[data-match-steps-target="last"]').click
 
-    expect(page).to have_css('[data-match-steps-target="status"]', text: /Attempts: 1 · Backtracks: [1-9]/)
+    expect(page).to have_css('[data-match-steps-target="summary"]', text: /Attempts: 1 · Backtracks: [1-9]/)
     expect(page).to have_css('[data-match-steps-target="string"] .step-taken', count: 3)
+  end
+
+  it 'frames where the match goes back to while a step gives up a choice' do
+    5.times { find('[data-match-steps-target="next"]').click }
+
+    expect(page).to have_css('.step-halo.step-back .step-halo-tag', text: 'Back')
+    expect(page).to have_css('.step-goal:not(.step-arrow-hidden)')
   end
 
   it 'ends with a step that says it matched, and lights the right bar' do
     find('[data-match-steps-target="last"]').click
 
-    expect(page).to have_css('[data-match-steps-target="status"] .step-pill.step-ok', text: 'Matched')
-    expect(page).to have_css('[data-match-steps-target="status"]', text: 'at 0–3')
+    expect(page).to have_css('.step-halo.step-ok .step-halo-tag', text: '✓ Match')
+    expect(page).to have_css('[data-match-steps-target="status"]', text: 'at 0–3', visible: :all)
     expect(page).to have_css('.step-halo.step-ok:not(.step-halo-hidden)')
   end
 
@@ -46,7 +53,8 @@ RSpec.describe "Match steps" do
     fill_in 'regular_expression[test_string]', with: 'a1 b22 c333'
     find('[data-match-steps-target="last"]').click
 
-    expect(page).to have_css('[data-match-steps-target="status"]', text: 'match 3 · at 8–11')
+    expect(page).to have_css('.step-halo-tag', text: '✓ Match 3')
+    expect(page).to have_css('[data-match-steps-target="status"]', text: 'at 8–11', visible: :all)
     expect(page).to have_css('.step-char.step-found', count: 3)
     # Each earlier match is one range, rounded at its two ends only: 1 and 22 are two ranges.
     expect(page).to have_css('.step-char.step-found.step-taken-start', count: 2)
@@ -57,8 +65,7 @@ RSpec.describe "Match steps" do
     fill_in 'regular_expression[regular_expression]', with: 'zzz'
     find('[data-match-steps-target="last"]').click
 
-    expect(page).to have_css('[data-match-steps-target="status"] .step-pill.step-fail', text: 'No match')
-    expect(page).to have_css('.step-halo.step-halo-hidden', visible: :all)
+    expect(page).to have_css('.step-halo.step-fail .step-halo-tag', text: '✗ No match')
   end
 
   it 'moves with the arrow keys while a step button has focus' do
