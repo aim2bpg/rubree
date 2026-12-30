@@ -169,6 +169,29 @@ browser.
 
 **Expected:** both match, and the diagram offers `ß` as an alternative to two `s`.
 
+### Match steps
+
+Under the diagram, **Match steps** replays how Ruby finds the matches, one step at a time. The
+steps come from a backtracking matcher that walks the same parsed pattern as the diagram, so the
+frame in the diagram, the highlighted part of the pattern and the marked characters of the test
+string always agree. See [Match steps](match-steps.md) for how it works and where it stops.
+
+- The buttons, the slider and the arrow keys move a step at a time; the play button replays at
+  0.5×, 1×, 2× or 4×
+- The frame in the diagram says what the step is: **Try**, **OK**, **Fail**, **Back** (a choice is
+  given up because what follows failed) or **Match**. On a **Back**, a dashed frame shows where
+  the match goes back to
+- The left bar of the diagram lights when an attempt starts, and the right bar when a match ends
+- Every match is replayed, the way `scan` finds them. The ones already found stay marked
+- Attempts and backtracks are counted at the end, so a pattern that backtracks a lot shows it
+
+**Try it:**
+
+- Pattern: `(a|ab)c`
+- Test string: `abc`
+
+**Expected:** `a` is tried first, then given up when `c` does not follow, and `ab` is tried next.
+
 ---
 
 ## 8. Substitution

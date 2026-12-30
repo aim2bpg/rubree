@@ -109,6 +109,13 @@ class RegularExpression
     []
   end
 
+  # The steps of the match for the UI to replay, or nil while there is nothing sound to replay.
+  def match_trace
+    return if unready? || regexp.nil? || timed_out?
+
+    @match_trace ||= MatchTrace.new(pattern: regular_expression, string: decoded_test_string, options:)
+  end
+
   def diagram_svg
     return nil if regular_expression.nil? || regular_expression.empty?
 

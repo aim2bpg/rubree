@@ -1,0 +1,54 @@
+<%# Replays the match one step at a time. The steps come from RegularExpression::MatchTrace; match-steps lights the railroad box and the characters of the test string that each step is about. %>
+<% trace = regular_expression.match_trace&.result %>
+<% if trace.present? %>
+  <% if trace[:reason].present? %>
+    <p class="text-xs text-gray-500"><%= t("regular_expressions.match_steps.unavailable.#{trace[:reason]}", feature: trace[:feature].to_s.tr("_", " "), default: "") %></p>
+  <% else %>
+    <% messages = %i[start branch repeat leave lookahead negative_lookahead atomic try ok fail back at went_back stopped attempts backtracks play pause first previous next last position speed separator done none stop found exhausted nth].index_with { |key| t("regular_expressions.match_steps.#{key}") } %>
+    <% nodes = %i[lit any set seq alt group quant bol eol bos eos eos_nl wordb nwordb backref look atomic].index_with { |key| t("regular_expressions.match_steps.nodes.#{key}") } %>
+    <% payload = { pattern: regular_expression.regular_expression, string: regular_expression.decoded_test_string, matched: trace[:matched], matches: trace[:matches], truncated: trace[:truncated], steps: trace[:steps] } %>
+    <div
+      data-match-steps-target="panel"
+      data-trace="<%= payload.to_json %>"
+      data-messages="<%= messages.merge(nodes: nodes).to_json %>"
+      data-action="keydown->match-steps#key"
+      class="flex flex-col space-y-2 border-t border-gray-700 pt-2 outline-none">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-sm font-bold text-white whitespace-nowrap"><%= t("regular_expressions.match_steps.label") %></span>
+        <span class="flex items-baseline gap-3 text-xs">
+          <span class="text-gray-500" data-match-steps-target="summary"></span>
+          <span class="text-gray-400 font-mono" data-match-steps-target="counter" aria-live="off"></span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1" role="group" aria-label="<%= t("regular_expressions.match_steps.label") %>">
+        <% button_class = "flex items-center justify-center w-7 h-7 rounded border border-gray-700 text-gray-400 hover:text-white hover:border-gray-500 transition disabled:opacity-40 disabled:hover:text-gray-400 disabled:hover:border-gray-700 disabled:cursor-default" %>
+        <button type="button" class="<%= button_class %>" data-match-steps-target="first" data-action="click->match-steps#first" aria-label="<%= t("regular_expressions.match_steps.first") %>" title="<%= t("regular_expressions.match_steps.first") %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M6 5v14M19 5l-9 7 9 7z" /></svg>
+        </button>
+        <button type="button" class="<%= button_class %>" data-match-steps-target="previous" data-action="click->match-steps#previous" aria-label="<%= t("regular_expressions.match_steps.previous") %>" title="<%= t("regular_expressions.match_steps.previous") %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <button type="button" class="<%= button_class %>" data-match-steps-target="play" data-action="click->match-steps#toggle" aria-label="<%= t("regular_expressions.match_steps.play") %>" title="<%= t("regular_expressions.match_steps.play") %>">
+          <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" data-match-steps-target="playIcon"><path d="M8 5v14l11-7z" /></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 hidden" data-match-steps-target="pauseIcon"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+        </button>
+        <button type="button" class="<%= button_class %>" data-match-steps-target="next" data-action="click->match-steps#next" aria-label="<%= t("regular_expressions.match_steps.next") %>" title="<%= t("regular_expressions.match_steps.next") %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+        <button type="button" class="<%= button_class %>" data-match-steps-target="last" data-action="click->match-steps#last" aria-label="<%= t("regular_expressions.match_steps.last") %>" title="<%= t("regular_expressions.match_steps.last") %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M18 5v14M5 5l9 7-9 7z" /></svg>
+        </button>
+        <button type="button" class="<%= button_class %> !w-auto px-2 text-xs font-mono ml-1" data-match-steps-target="speed" data-action="click->match-steps#cycleSpeed" aria-label="<%= t("regular_expressions.match_steps.speed") %>" title="<%= t("regular_expressions.match_steps.speed") %>">1×</button>
+        <input type="range" min="0" value="0" step="1" autocomplete="off" data-match-steps-target="seek" data-action="input->match-steps#seek" aria-label="<%= t("regular_expressions.match_steps.position") %>" class="flex-1 min-w-0 ml-2 h-1 accent-blue-400 cursor-pointer">
+      </div>
+
+      <%# One panel for where the step is in the pattern and in the string. What kind of step it is, is written on the frame in the diagram. %>
+      <div class="border border-gray-700 bg-gray-900 rounded divide-y divide-gray-800">
+        <div class="step-pattern font-mono text-gray-500 max-h-16 overflow-auto px-4 py-2" data-match-steps-target="pattern" aria-hidden="true"></div>
+        <div class="step-string font-mono text-sm leading-tight text-white max-h-40 overflow-auto px-4 py-4" data-match-steps-target="string" aria-hidden="true"></div>
+        <div class="sr-only" data-match-steps-target="status" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  <% end %>
+<% end %>
