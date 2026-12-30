@@ -401,6 +401,11 @@ svg.railroad-diagram g.step-passed > rect:not(.group-box) {
   background: #bfdbfe;
   color: #1e40af;
 }
+/* A match found before: the same blue, but quieter than the one being looked at. */
+.step-found {
+  background: #bfdbfe99;
+  color: #bfdbfe;
+}
 .step-taken-start {
   padding-left: 2px;
   border-top-left-radius: 2px;

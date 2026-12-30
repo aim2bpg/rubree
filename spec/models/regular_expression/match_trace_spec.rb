@@ -13,7 +13,37 @@ RSpec.describe RegularExpression::MatchTrace do
     it 'finds the span of the match and of each group' do
       result = trace('(a|ab)c', 'abc')
 
-      expect(result).to include(matched: true, truncated: false, groups: [[0, 3], [0, 2]])
+      expect(result).to include(matched: true, truncated: false, matches: [[[0, 3], [0, 2]]])
+    end
+
+    it 'finds every match, the way scan does' do
+      result = trace('\d+', 'a1 b22 c333')
+
+      expect(result[:matches].map(&:first)).to eq([[1, 2], [4, 6], [8, 11]])
+    end
+
+    it 'goes on one character after an empty match, the way scan does' do
+      result = trace('a*', 'baac')
+
+      expect(result[:matches].map(&:first)).to eq([[0, 0], [1, 3], [3, 3], [4, 4]])
+    end
+
+    it 'ends each match with a step of its own' do
+      done = trace('\d+', 'a1 b22')[:steps].select { |step| step[4] == 'done' }
+
+      expect(done).to eq([[1, 2, 0, 0, 'done', 'end', 'match:1'], [4, 6, 0, 0, 'done', 'end', 'match:2']])
+    end
+
+    it 'leaves out the tries that only show there is no other match' do
+      steps = trace('a', 'ab ccc')[:steps]
+
+      expect(steps.last).to eq([0, 1, 0, 0, 'done', 'end', 'match:1'])
+    end
+
+    it 'keeps every failed try when nothing matched' do
+      steps = trace('a', 'bcd')[:steps]
+
+      expect(steps.map(&:first).uniq).to eq([0, 1, 2, 3])
     end
 
     it 'reports no match with every start tried' do
@@ -36,7 +66,7 @@ RSpec.describe RegularExpression::MatchTrace do
       steps = trace('^a[b]\\b', 'ab')[:steps]
 
       expect(steps.map { |step| step[4..5] }).to eq(
-        [%w[try seq], %w[ok bol], %w[ok lit], %w[ok set], %w[ok wordb]]
+        [%w[try seq], %w[ok bol], %w[ok lit], %w[ok set], %w[ok wordb], %w[done end]]
       )
     end
 
@@ -122,10 +152,12 @@ RSpec.describe RegularExpression::MatchTrace do
 
           strings.each do |string|
             result = trace(pattern, string, options:)
-            match = regexp.match(string)
-            expected = match && match.size.times.map { |i| match.begin(i) && [match.begin(i), match.end(i)] }
+            expected = string.to_enum(:scan, regexp).map do
+              match = Regexp.last_match
+              match.size.times.map { |i| match.begin(i) && [match.begin(i), match.end(i)] }
+            end
 
-            expect(result[:matched] ? result[:groups] : nil).to eq(expected), "on #{string.inspect}"
+            expect(result[:matches]).to eq(expected), "on #{string.inspect}"
           end
         end
       end

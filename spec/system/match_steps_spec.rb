@@ -41,6 +41,18 @@ RSpec.describe "Match steps" do
     expect(page).to have_css('.step-halo.step-ok:not(.step-halo-hidden)')
   end
 
+  it 'goes on to the next match, and keeps the ones already found marked' do
+    fill_in 'regular_expression[regular_expression]', with: '\d+'
+    fill_in 'regular_expression[test_string]', with: 'a1 b22 c333'
+    find('[data-match-steps-target="last"]').click
+
+    expect(page).to have_css('[data-match-steps-target="status"]', text: 'match 3 · at 8–11')
+    expect(page).to have_css('.step-char.step-found', count: 3)
+    # Each earlier match is one range, rounded at its two ends only: 1 and 22 are two ranges.
+    expect(page).to have_css('.step-char.step-found.step-taken-start', count: 2)
+    expect(page).to have_css('.step-char.step-found.step-taken-end', count: 2)
+  end
+
   it 'ends with a step that says nothing matched' do
     fill_in 'regular_expression[regular_expression]', with: 'zzz'
     find('[data-match-steps-target="last"]').click

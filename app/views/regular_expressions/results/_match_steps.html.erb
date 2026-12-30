@@ -4,9 +4,9 @@
   <% if trace[:reason].present? %>
     <p class="text-xs text-gray-500"><%= t("regular_expressions.match_steps.unavailable.#{trace[:reason]}", feature: trace[:feature].to_s.tr("_", " "), default: "") %></p>
   <% else %>
-    <% messages = %i[start branch repeat leave lookahead negative_lookahead atomic try ok fail back at went_back stopped attempts backtracks play pause first previous next last position speed separator done none stop found exhausted].index_with { |key| t("regular_expressions.match_steps.#{key}") } %>
+    <% messages = %i[start branch repeat leave lookahead negative_lookahead atomic try ok fail back at went_back stopped attempts backtracks play pause first previous next last position speed separator done none stop found exhausted nth].index_with { |key| t("regular_expressions.match_steps.#{key}") } %>
     <% nodes = %i[lit any set seq alt group quant bol eol bos eos eos_nl wordb nwordb backref look atomic].index_with { |key| t("regular_expressions.match_steps.nodes.#{key}") } %>
-    <% payload = { pattern: regular_expression.regular_expression, string: regular_expression.decoded_test_string, matched: trace[:matched], groups: trace[:groups], truncated: trace[:truncated], steps: trace[:steps] } %>
+    <% payload = { pattern: regular_expression.regular_expression, string: regular_expression.decoded_test_string, matched: trace[:matched], matches: trace[:matches], truncated: trace[:truncated], steps: trace[:steps] } %>
     <div
       data-match-steps-target="panel"
       data-trace="<%= payload.to_json %>"

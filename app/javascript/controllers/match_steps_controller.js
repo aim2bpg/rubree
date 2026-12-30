@@ -26,8 +26,9 @@ const BASE_MS = {
   none: 900,
   stop: 900,
 };
-// A long trace is sped up so that it plays through in about this long at 1×.
-const BUDGET_MS = 25000;
+// A long trace is sped up so that it plays through in about this long at 1×. Slowing it down is not
+// squeezed by this: 0.5× is always twice the natural pace.
+const BUDGET_MS = 40000;
 const MIN_MS = 70;
 // What the speed button cycles through: a factor on the time of a step, and what it says.
 const SPEEDS = [
@@ -99,7 +100,10 @@ export default class extends Controller {
     // The panel carries the trace and the texts as JSON, since it is rendered apart from the diagram.
     this.trace = JSON.parse(this.panelTarget.dataset.trace);
     this.messages = JSON.parse(this.panelTarget.dataset.messages);
-    this.steps = [...this.trace.steps, this.finalStep()];
+    this.steps = [...this.trace.steps, this.finalStep()].filter(Boolean);
+    this.doneAt = this.steps.flatMap((step, i) =>
+      step[4] === "done" ? [i] : [],
+    );
     this.patternChars = Array.from(this.trace.pattern);
     this.chars = Array.from(this.trace.string);
     this.reach = this.reachPerStep();
@@ -123,13 +127,13 @@ export default class extends Controller {
     this.render(true);
   }
 
-  // How the match ended, as one more step: found (and where), not found, or stopped early.
+  // How the search ended, as one more step when the last match does not say it: nothing found, or
+  // stopped early. (A match is a step of its own, which comes from the trace.)
   finalStep() {
-    const { steps, matched, truncated, groups } = this.trace;
+    const { steps, matches, truncated } = this.trace;
+    if (!truncated && matches.length) return null;
     const [attempt, pos] = steps.at(-1);
-    if (truncated) return [attempt, pos, 0, 0, "stop", "end", null];
-    if (matched) return [groups[0][0], groups[0][1], 0, 0, "done", "end", null];
-    return [attempt, pos, 0, 0, "none", "end", null];
+    return [attempt, pos, 0, 0, truncated ? "stop" : "none", "end", null];
   }
 
   // The bars at the left and right of the diagram, where a match starts and where it is done.
@@ -214,10 +218,9 @@ export default class extends Controller {
   }
 
   delay(step) {
-    return Math.max(
-      MIN_MS,
-      BASE_MS[step[4]] * this.autoScale * SPEEDS[this.speed].factor,
-    );
+    const { factor } = SPEEDS[this.speed];
+    const squeeze = factor > 1 ? 1 : this.autoScale;
+    return Math.max(MIN_MS, BASE_MS[step[4]] * squeeze * factor);
   }
 
   stop() {
@@ -336,7 +339,14 @@ export default class extends Controller {
       LOOKS_LIKE[kind],
       initial,
     );
-    this.renderString(attempt, pos, kind, node, this.reach[this.index]);
+    this.renderString(
+      attempt,
+      pos,
+      kind,
+      node,
+      this.reach[this.index],
+      this.earlier(),
+    );
     this.renderStatus(pos, kind, node, note);
   }
 
@@ -432,7 +442,7 @@ export default class extends Controller {
 
   // Besides what the attempt has taken, the one character a step is about is marked while it is the
   // current step: taken (green), failed on (red) or given back (yellow).
-  renderString(attempt, pos, kind, node, reach) {
+  renderString(attempt, pos, kind, node, reach, earlier) {
     const single = SINGLE_CHARACTER_NODES.includes(node);
     // A step that took or gave back a character is about the one before the cursor; a failure, the one at it.
     const marked = !single ? -1 : kind === "fail" ? pos : pos - 1;
@@ -443,6 +453,9 @@ export default class extends Controller {
         // The run is drawn as one range, rounded only where it begins and ends.
         if (i === attempt) classes.push("step-taken-start");
         if (i === pos - 1) classes.push("step-taken-end");
+      } else if (earlier.has(i)) {
+        // Drawn as ranges too, each rounded only where it begins and ends.
+        classes.push("step-found", ...earlier.get(i));
       } else if (i >= pos && i < reach) classes.push("step-reached");
       if (i === pos) classes.push("step-cursor");
       if (i === marked && kind !== "try") classes.push(`step-mark-${kind}`);
@@ -451,6 +464,23 @@ export default class extends Controller {
     });
     // The position after the last character is only there while the cursor is on it.
     this.charElements.at(-1).hidden = pos < this.chars.length;
+  }
+
+  // The characters of the matches already found, which stay marked while the next one is looked for,
+  // with the class that rounds the start and the end of each range.
+  earlier() {
+    const marks = new Map();
+    for (const i of this.doneAt) {
+      if (i >= this.index) break;
+      const [from, to] = this.steps[i];
+      for (let c = from; c < to; c++) {
+        const ends = [];
+        if (c === from) ends.push("step-taken-start");
+        if (c === to - 1) ends.push("step-taken-end");
+        marks.set(c, ends);
+      }
+    }
+    return marks;
   }
 
   format(template, values) {
@@ -498,8 +528,12 @@ export default class extends Controller {
     const m = this.messages;
     const t = this.trace;
     if (kind === "done") {
-      const [from, to] = t.groups[0];
-      return this.format(m.found, { from, to });
+      const [from, to] = this.steps[this.index];
+      const where = this.format(m.found, { from, to });
+      // The count only matters when there is more than one.
+      return t.matches.length > 1
+        ? `${this.format(m.nth, { number: this.doneAt.indexOf(this.index) + 1 })} · ${where}`
+        : where;
     }
     if (kind === "none") return m.exhausted;
     if (kind === "stop")

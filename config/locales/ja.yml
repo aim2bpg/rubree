@@ -81,6 +81,7 @@ ja:
       none: "不一致"
       stop: "打ち切り"
       found: "位置 %{from}〜%{to}"
+      nth: "%{number} 件目"
       exhausted: "すべての開始位置を試しましたが、一致しませんでした。"
       nodes:
         lit: "文字"

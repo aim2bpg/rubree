@@ -11,7 +11,8 @@ class RegularExpression
   #   pos      where in the string the step happens (for "ok", where it ends up after taking the step)
   #   ts, te   the part of the pattern (offsets, the end excluded)
   #   kind     "try" (a branch, a repeat, a lookahead or a start is tried), "ok" (a node took the step),
-  #            "fail", "back" (what came after failed, so the node gives up this choice)
+  #            "fail", "back" (what came after failed, so the node gives up this choice),
+  #            "done" (a match ends: attempt is where it began, pos where it ended)
   #            A character, a set or an anchor is one step, "ok" or "fail": it has no "try" of its own.
   #   node     the kind of node ("lit", "set", "quant", ...)
   #   note     a short key for the UI, such as "branch:2" or "repeat:3", or nil
@@ -28,6 +29,7 @@ class RegularExpression
     Node = Struct.new(:type, :ts, :te, :kids, :re, :min, :max, :greedy, :index, :name, :neg, :ic, keyword_init: true)
 
     WORD = /\A[[:word:]]\z/
+    END_NODE = Node.new(type: :end, ts: 0, te: 0)
 
     LOOKAHEADS = {
       Regexp::Expression::Assertion::Lookahead => false,
@@ -229,25 +231,50 @@ class RegularExpression
         @names = {}
       end
 
+      # Every match, the way String#scan finds them: the next one is looked for from where the last one
+      # ended, or one character on when it was empty.
       def search(root, group_count)
-        0.upto(@str.size) do |start|
-          @attempt = start
-          emit("try", start, root, "start")
-          found = nil
-          run(root, start, Array.new(group_count + 1)) { |pos, caps| (found = [pos, caps]) && true }
-          return finish(found, start) if found
+        matches = []
+        from = 0
+        while from <= @str.size
+          mark = @steps.size
+          found = find(root, group_count, from)
+          if found.nil?
+            # The tries after the last match only show that there is no other: not worth the steps.
+            @steps.slice!(mark..) if matches.any?
+            break
+          end
+          matches << found
+          emit_done(found, matches.size)
+          from = found.first[1] == found.first[0] ? found.first[1] + 1 : found.first[1]
         end
-        { matched: false, truncated: false }
+        { matched: matches.any?, matches:, truncated: false }
       rescue TooManySteps
-        { matched: false, truncated: true }
+        { matched: matches.any?, matches:, truncated: true }
       end
 
       private
 
-      def finish(found, start)
-        groups = found[1].dup
-        groups[0] = [start, found[0]]
-        { matched: true, groups:, truncated: false }
+      # The groups of the first match from `from` on (the first is the whole match), or nil.
+      def find(root, group_count, from)
+        from.upto(@str.size) do |start|
+          @attempt = start
+          emit("try", start, root, "start")
+          found = nil
+          run(root, start, Array.new(group_count + 1)) { |pos, caps| (found = [pos, caps]) && true }
+          next unless found
+
+          groups = found[1].dup
+          groups[0] = [start, found[0]]
+          return groups
+        end
+        nil
+      end
+
+      # A match is a step of its own, so that the replay shows where each one ends.
+      def emit_done(groups, number)
+        @attempt = groups.first[0]
+        emit("done", groups.first[1], END_NODE, "match:#{number}")
       end
 
       def emit(kind, pos, node, note = nil)

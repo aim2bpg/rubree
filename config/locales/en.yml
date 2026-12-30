@@ -81,6 +81,7 @@ en:
       none: "No match"
       stop: "Stopped"
       found: "at %{from}–%{to}"
+      nth: "match %{number}"
       exhausted: "Every start position was tried."
       nodes:
         lit: "character"
