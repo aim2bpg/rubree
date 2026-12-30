@@ -36,10 +36,9 @@ Everything else (sequences, alternation, repeats, groups, backreferences, anchor
 atomic groups and possessive repeats) is walked by the matcher itself.
 
 Matches are found the way `String#scan` finds them: the next search starts where the last match
-ended, or one character on after an empty match. The failed tries after the last match only show
-that there is no other one, so they are left out, unless nothing matched at all. The replay ends
-with a step of its own instead (`Done` with the number of matches, `No match`, or `Stopped`), which
-the UI adds after the trace, so that it does not look cut short on the last match.
+ended, or one character on after an empty match. The failed tries after the last match are kept: they
+are how the engine learns there is no other one. The replay ends with a step of its own (`Done` with
+the number of matches, `No match`, or `Stopped`), which the UI adds after the trace.
 
 ### The diagram
 
@@ -50,7 +49,9 @@ from box to box; the boxes a character was taken with are tinted until it is giv
 ### Limits
 
 - **Unsupported syntax** is not approximated: lookbehind, `\G`, `\K`, `\R`, `\X`, conditionals,
-  absence operators, subexpression calls and relative backreferences show a note instead
+  absence operators, subexpression calls and relative backreferences show a note instead. So does
+  `/i` on text where Ruby folds one character into several (`ß` as `ss`), which a character at a
+  time cannot judge
 - At most **2000 steps** and **400 characters** of test string; beyond that the replay is cut
   short and says so
 - A match that Ruby stopped for taking too long (`Regexp.timeout`) is not traced

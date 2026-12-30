@@ -64,6 +64,8 @@ class RegularExpression
       return { reason: "too_long", steps: [] } if @string.length > MAX_STRING_LENGTH
 
       root = build_tree
+      raise Unsupported, "multi-character case folding" if @ignore_case && multi_character_fold?
+
       matcher = Matcher.new(@string, MAX_STEPS)
       matcher.search(root, @group_count).merge(steps: matcher.steps)
     rescue Unsupported => e
@@ -156,8 +158,15 @@ class RegularExpression
       Node.new(type:, ts:, te:, re: char_regexp(exp.to_s(:base), exp))
     end
 
+    # Under /i Ruby also reads one character as several (ß as ss, ﬁ as fi), and the other way round.
+    # A character at a time cannot judge that, so such a pattern is declined instead of replayed wrongly.
+    def multi_character_fold?
+      (@string + @pattern).each_char.any? { |char| char.downcase(:fold).length > 1 }
+    end
+
     def char_regexp(source, exp)
       flags = 0
+      @ignore_case ||= exp.options[:i]
       flags |= Regexp::IGNORECASE if exp.options[:i]
       flags |= Regexp::MULTILINE if exp.options[:m]
       Regexp.new("\\A(?:#{source})\\z", flags)
@@ -171,8 +180,10 @@ class RegularExpression
     # Relative references and calls (\g<1>) are subclasses of these, and mean something else.
     def backreference(exp, ts, te)
       if exp.instance_of?(Regexp::Expression::Backreference::Number)
+        @ignore_case ||= exp.options[:i]
         Node.new(type: :backref, ts:, te:, index: exp.number, ic: exp.options[:i])
       elsif exp.instance_of?(Regexp::Expression::Backreference::Name)
+        @ignore_case ||= exp.options[:i]
         Node.new(type: :backref, ts:, te:, name: exp.name, ic: exp.options[:i])
       else
         raise Unsupported, feature_name(exp)
@@ -237,13 +248,10 @@ class RegularExpression
         matches = []
         from = 0
         while from <= @str.size
-          mark = @steps.size
           found = find(root, group_count, from)
-          if found.nil?
-            # The tries after the last match only show that there is no other: not worth the steps.
-            @steps.slice!(mark..) if matches.any?
-            break
-          end
+          # The tries after the last match stay: they are how the engine knows there is no other.
+          break if found.nil?
+
           matches << found
           emit_done(found, matches.size)
           from = found.first[1] == found.first[0] ? found.first[1] + 1 : found.first[1]

@@ -34,10 +34,12 @@ RSpec.describe RegularExpression::MatchTrace do
       expect(done).to eq([[1, 2, 0, 0, 'done', 'end', 'match:1'], [4, 6, 0, 0, 'done', 'end', 'match:2']])
     end
 
-    it 'leaves out the tries that only show there is no other match' do
+    it 'keeps the tries after the last match, as they are how the engine knows there is no other' do
       steps = trace('a', 'ab ccc')[:steps]
+      after = steps.drop_while { |step| step[4] != 'done' }.drop(1)
 
-      expect(steps.last).to eq([0, 1, 0, 0, 'done', 'end', 'match:1'])
+      expect(after.map(&:first).uniq).to eq([1, 2, 3, 4, 5, 6])
+      expect(after.map { |step| step[4] }.uniq).to eq(%w[try fail])
     end
 
     it 'keeps every failed try when nothing matched' do
@@ -63,7 +65,7 @@ RSpec.describe RegularExpression::MatchTrace do
     end
 
     it 'gives a character, a set and an anchor one step each, not a try and a result' do
-      steps = trace('^a[b]\\b', 'ab')[:steps]
+      steps = trace('^a[b]\\b', 'ab')[:steps].first(6)
 
       expect(steps.map { |step| step[4..5] }).to eq(
         [%w[try seq], %w[ok bol], %w[ok lit], %w[ok set], %w[ok wordb], %w[done end]]
@@ -129,6 +131,19 @@ RSpec.describe RegularExpression::MatchTrace do
       end
     end
 
+    # Ruby reads ß as ss under /i, which a character at a time cannot judge.
+    [%w[ss ß], %w[ß ss], %w[(?i)ss ß], %w[(\w)\1 ßss]].each do |pattern, string|
+      it "declines /#{pattern}/ on #{string} when case folding turns one character into several" do
+        options = pattern.start_with?('(?i)') ? nil : 'i'
+
+        expect(trace(pattern, string, options:)).to include(reason: 'unsupported', feature: 'multi-character case folding')
+      end
+    end
+
+    it 'still replays ß when case is not ignored' do
+      expect(trace('ß', 'ß ss')[:matches].map(&:first)).to eq([[0, 1]])
+    end
+
     it 'reports a pattern Ruby cannot read as invalid' do
       expect(trace('(', 'a')).to include(reason: 'invalid')
     end
@@ -136,13 +151,15 @@ RSpec.describe RegularExpression::MatchTrace do
 
   # The matcher is for showing steps, so what it matches has to be what Ruby matches.
   describe 'agreeing with Regexp' do
-    let(:strings) { ['', 'a', 'abc', 'aab', 'abab', 'a1 b2', 'あaあ', "ab\nab", 'cccab', 'AbC', 'aaaa', "b\n"] }
+    let(:strings) { ['', 'a', 'abc', 'aab', 'abab', 'a1 b2', 'あaあ', "ab\nab", 'cccab', 'AbC', 'aaaa', "b\n", '<a><b>x</b>', "a \t b", '😀a', "e\u0301x", 'aabbcd 12px 7em'] }
 
     patterns = [
       'a', 'abc', '(a|ab)c', 'a*', 'a+?', 'a{2,3}', '(a+)+b', '^a', 'b$', '\\Aa', 'c\\z', 'c\\Z', '\\bab', '\\Bb',
       '[a-c]+', '[^a]', '\\d', '\\w+', '\\s', '.', '\\p{Alpha}+', '[[:upper:]]', '\\h', '(?:a|b)+', '(?<x>a)\\k<x>',
       '(a)\\1', '(a)?b', 'a(?=b)', 'a(?!c)', '(?>a+)b', 'a++b', 'a*+a', '(a|b)*c', '(?i)ab', '(?i:a)b', 'a|b|c',
-      '(a*)*', '(a|)+', 'あ+', 'x*', '()', '(a)(b)?(c)'
+      '(a*)*', '(a|)+', 'あ+', 'x*', '()', '(a)(b)?(c)',
+      '<.+?>', '(\\w)\\1', '\\d+(?=px)', 'a(?!b)', '[a-c&&[^b]]+', '[[:alpha:]]+', '\\s+', '\\bab\\b', '(?:a|b)+?c',
+      '\\p{Hiragana}+', '(ab)+c', '(?<y>a)(?<m>b)?', 'a{2,}', '(a|b)*+c', '.+', '^\\w+$'
     ]
 
     patterns.each do |pattern|
