@@ -82,6 +82,8 @@ en:
       stop: "Stopped"
       found: "at %{from}–%{to}"
       nth: "Match %{number}"
+      end: "Done"
+      total: "%{count} found"
       exhausted: "Every start position was tried."
       nodes:
         lit: "character"

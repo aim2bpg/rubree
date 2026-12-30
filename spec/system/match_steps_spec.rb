@@ -40,23 +40,31 @@ RSpec.describe "Match steps" do
     expect(page).to have_css('.step-goal:not(.step-arrow-hidden)')
   end
 
-  it 'ends with a step that says it matched, and lights the right bar' do
+  it 'ends with a step that says the search is over, and lights the right bar' do
     find('[data-match-steps-target="last"]').click
 
-    expect(page).to have_css('.step-halo.step-ok .step-halo-tag', text: '✓ Match')
-    expect(page).to have_css('[data-match-steps-target="status"]', text: 'at 0–3', visible: :all)
+    expect(page).to have_css('.step-halo.step-ok .step-halo-tag', text: '✓ Done')
+    expect(page).to have_css('[data-match-steps-target="status"]', text: '1 found', visible: :all)
     expect(page).to have_css('.step-halo.step-ok:not(.step-halo-hidden)')
   end
 
-  it 'goes on to the next match, and keeps the ones already found marked' do
+  it 'says where each match ends, then marks every match together at the end' do
     fill_in 'regular_expression[regular_expression]', with: '\d+'
     fill_in 'regular_expression[test_string]', with: 'a1 b22 c333'
     find('[data-match-steps-target="last"]').click
 
+    expect(page).to have_css('.step-halo-tag', text: '✓ Done')
+    expect(page).to have_css('[data-match-steps-target="status"]', text: '3 found', visible: :all)
+    # Every match is one range, rounded at its two ends only: 1, 22 and 333 are three ranges.
+    expect(page).to have_css('.step-char.step-taken', count: 6)
+    expect(page).to have_css('.step-char.step-taken-start', count: 3)
+
+    find('[data-match-steps-target="previous"]').click
+
     expect(page).to have_css('.step-halo-tag', text: '✓ Match 3')
     expect(page).to have_css('[data-match-steps-target="status"]', text: 'at 8–11', visible: :all)
     expect(page).to have_css('.step-char.step-found', count: 3)
-    # Each earlier match is one range, rounded at its two ends only: 1 and 22 are two ranges.
+    # The ones found before are ranges too: 1 and 22 are two ranges.
     expect(page).to have_css('.step-char.step-found.step-taken-start', count: 2)
     expect(page).to have_css('.step-char.step-found.step-taken-end', count: 2)
   end
@@ -94,7 +102,7 @@ RSpec.describe "Match steps" do
         return [box.getBoundingClientRect().height, box.scrollWidth, box.scrollHeight].join(' ');
       })()
     JS
-    expect(page).to have_css('[data-match-steps-target="counter"]', text: '1 / 11')
+    expect(page).to have_css('[data-match-steps-target="counter"]', text: '1 / 12')
     sizes = [page.evaluate_script(size)]
     10.times do
       find('[data-match-steps-target="next"]').click

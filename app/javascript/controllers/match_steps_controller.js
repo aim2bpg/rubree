@@ -23,6 +23,7 @@ const BASE_MS = {
   fail: 560,
   back: 420,
   done: 900,
+  end: 900,
   none: 900,
   stop: 900,
 };
@@ -44,17 +45,19 @@ const ICONS = {
   fail: "✗",
   back: "↩\uFE0E",
   done: "✓",
+  end: "✓",
   none: "✗",
   stop: "…",
 };
 // The last step is not one of the matcher's: it says how the match ended. It looks like the kind it is closest to.
-const FINAL_KINDS = ["done", "none", "stop"];
+const FINAL_KINDS = ["done", "end", "none", "stop"];
 const LOOKS_LIKE = {
   try: "try",
   ok: "ok",
   fail: "fail",
   back: "back",
   done: "ok",
+  end: "ok",
   none: "fail",
   stop: "back",
 };
@@ -102,12 +105,12 @@ export default class extends Controller {
     // The panel carries the trace and the texts as JSON, since it is rendered apart from the diagram.
     this.trace = JSON.parse(this.panelTarget.dataset.trace);
     this.messages = JSON.parse(this.panelTarget.dataset.messages);
-    this.steps = [...this.trace.steps, this.finalStep()].filter(Boolean);
+    this.chars = Array.from(this.trace.string);
+    this.steps = [...this.trace.steps, this.finalStep()];
     this.doneAt = this.steps.flatMap((step, i) =>
       step[4] === "done" ? [i] : [],
     );
     this.patternChars = Array.from(this.trace.pattern);
-    this.chars = Array.from(this.trace.string);
     this.reach = this.reachPerStep();
     this.autoScale = this.paceScale();
     this.boxes = this.hasDiagramTarget
@@ -129,13 +132,15 @@ export default class extends Controller {
     this.render(true);
   }
 
-  // How the search ended, as one more step when the last match does not say it: nothing found, or
-  // stopped early. (A match is a step of its own, which comes from the trace.)
+  // How the search ended, as one more step: it is over (with how many matches), nothing was found, or
+  // it was stopped early. Without it the replay would stop on the last match, as if cut short.
   finalStep() {
     const { steps, matches, truncated } = this.trace;
-    if (!truncated && matches.length) return null;
     const [attempt, pos] = steps.at(-1);
-    return [attempt, pos, 0, 0, truncated ? "stop" : "none", "end", null];
+    if (truncated) return [attempt, pos, 0, 0, "stop", "end", null];
+    if (!matches.length) return [attempt, pos, 0, 0, "none", "end", null];
+    const length = this.chars.length;
+    return [length, length, 0, 0, "end", "end", null];
   }
 
   // The bars at the left and right of the diagram, where a match starts and where it is done.
@@ -574,7 +579,10 @@ export default class extends Controller {
         if (i === pos - 1) classes.push("step-taken-end");
       } else if (earlier.has(i)) {
         // Drawn as ranges too, each rounded only where it begins and ends.
-        classes.push("step-found", ...earlier.get(i));
+        classes.push(
+          kind === "end" ? "step-taken" : "step-found",
+          ...earlier.get(i),
+        );
       } else if (i >= pos && i < reach) classes.push("step-reached");
       if (i === pos) classes.push("step-cursor");
       if (i === marked && kind !== "try") classes.push(`step-mark-${kind}`);
@@ -637,6 +645,8 @@ export default class extends Controller {
       const [from, to] = this.steps[this.index];
       return this.format(m.found, { from, to });
     }
+    if (kind === "end")
+      return this.format(m.total, { count: t.matches.length });
     if (kind === "none") return m.exhausted;
     if (kind === "stop")
       return this.format(m.stopped, { count: t.steps.length });
