@@ -21,6 +21,7 @@ const DELAY = "250"; // 1/100 s per frame, the same for every GIF
 // Red: what to click. Blue: what to type. Amber: what to read.
 const COLORS = { action: "#e60000", input: "#1d74e0", result: "#b86e00" };
 const DATE = "(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})";
+const DIAGRAM = '[data-match-steps-target="diagram"]';
 const PANEL = "turbo-frame#regexp .grid > div:nth-child(2)";
 
 const only = process.argv.slice(2);
@@ -240,7 +241,7 @@ const features = {
     ]);
     await frame(
       [await block("Match groups"), "result", "year / month / day", "inside"],
-      [await area("#diagram-panel"), "result", "Names in the diagram", "below"],
+      [await area(DIAGRAM), "result", "Names in the diagram", "below"],
     );
   },
 
@@ -264,7 +265,7 @@ const features = {
     const modal = '[data-diagram-modal-target="modal"] > div';
     await fill(DATE, "2026-06-07");
     await frame(
-      [await area("#diagram-panel"), "result", "① Railroad diagram", "below"],
+      [await area(DIAGRAM), "result", "① Railroad diagram", "below"],
       [await area(zoom), "action", "② Enlarge"],
     );
     await page.click(zoom);
@@ -273,11 +274,62 @@ const features = {
     await page.click('[data-diagram-modal-target="modal"] button');
     await fill("ss", "ß SS", { options: "i" });
     await frame([
-      await area("#diagram-panel"),
+      await area(DIAGRAM),
       "result",
       "With i, every spelling that matches",
       "below",
     ]);
+  },
+
+  async match_steps() {
+    const next = '[data-match-steps-target="next"]';
+    const tag = ".step-halo-tag";
+    // Steps forward until the tag of the frame says what is wanted.
+    const until = async (text) => {
+      for (let i = 0; i < 30; i++) {
+        if (((await page.locator(tag).textContent()) ?? "").includes(text))
+          return;
+        await page.click(next);
+        await page.waitForTimeout(500);
+      }
+      throw new Error(`No step says ${text}`);
+    };
+    await fill("(a|ab)c", "abc");
+    await scrollTo(page.locator("#diagram-panel"), 60);
+    await frame(
+      [
+        await area('[data-match-steps-target="panel"]'),
+        "result",
+        "① Match steps",
+        "below",
+      ],
+      [await area(next), "action", "② Step forward"],
+    );
+    await until("OK");
+    await frame(
+      [await area(".step-halo"), "result", "a is taken"],
+      [await area('[data-match-steps-target="string"]'), "result", "Taken"],
+    );
+    // The first Back is within one box; go on to the one that goes back to another.
+    await until("Back");
+    for (let i = 0; i < 10; i++) {
+      if (await page.locator(".step-goal:not(.step-arrow-hidden)").count())
+        break;
+      await page.click(next);
+      await page.waitForTimeout(500);
+    }
+    await frame([
+      await area(".step-halo", ".step-goal"),
+      "action",
+      "No c after a: back to ab",
+    ]);
+    await until("Match");
+    await frame(
+      [await area(".step-halo"), "result", "ab, then c: a match"],
+      [await area('[data-match-steps-target="string"]'), "result", "Matched"],
+    );
+    await until("Done");
+    await frame([await area(".step-halo"), "result", "Search is over"]);
   },
 
   async substitution() {
@@ -423,7 +475,7 @@ async function demo() {
   await page.waitForTimeout(3000);
   await fill("(hello|world)", "hello world foo");
   await frame([await area(`${PANEL} mark`), "result", "Matches"]);
-  await frame([await area("#diagram-panel"), "result", "Diagram", "below"]);
+  await frame([await area(DIAGRAM), "result", "Diagram", "below"]);
   await fill("(hello|world)", "hello world foo", { substitution: "\\1!" });
   await frame([await block("Substitution"), "result", "Substitution"]);
   await page.click("#redos-tab");

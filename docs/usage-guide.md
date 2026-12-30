@@ -171,6 +171,8 @@ browser.
 
 ### Match steps
 
+![Match steps](screenshots/features/gif_match_steps.gif)
+
 Under the diagram, **Match steps** replays how Ruby finds the matches, one step at a time. The
 steps come from a backtracking matcher that walks the same parsed pattern as the diagram, so the
 frame in the diagram, the highlighted part of the pattern and the marked characters of the test

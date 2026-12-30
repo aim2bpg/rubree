@@ -50,8 +50,8 @@ docs/screenshots/
 ```
 
 **Current inventory:** one `gif_<feature>.gif` for each feature section of the usage guide
-(boot, match, display, captures, named_captures, options, diagram, substitution, snippet,
-examples, redos, permalink, language, quickref) and `usage_demo.gif` for the README.
+(boot, match, display, captures, named_captures, options, diagram, match_steps, substitution,
+snippet, examples, redos, permalink, language, quickref) and `usage_demo.gif` for the README.
 
 ## When to run
 
