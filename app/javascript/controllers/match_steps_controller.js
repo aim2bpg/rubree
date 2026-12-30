@@ -319,7 +319,12 @@ export default class extends Controller {
     this.goal = document.createElement("div");
     this.goal.className = "step-goal";
     this.goal.setAttribute("aria-hidden", "true");
-    this.diagramTarget.append(this.arrow, this.goal, this.halo);
+    // The three are kept in a layer the size of the diagram and clipped to it. Left to the box, a frame
+    // at an edge would widen what it can scroll, and a scrollbar coming and going moves the page.
+    this.layer = document.createElement("div");
+    this.layer.className = "step-layer";
+    this.layer.append(this.arrow, this.goal, this.halo);
+    this.diagramTarget.append(this.layer);
   }
 
   // ---- drawing a step ----
@@ -408,8 +413,26 @@ export default class extends Controller {
     return this.boxFor(ts, te)?.g ?? null;
   }
 
+  // The layer covers the drawing of the diagram and no more.
+  sizeLayer() {
+    const svg = this.diagramTarget.querySelector("svg.railroad-diagram");
+    if (!svg) return;
+    const container = this.diagramTarget;
+    const frame = container.getBoundingClientRect();
+    const rect = svg.getBoundingClientRect();
+    const right =
+      rect.right - frame.left - container.clientLeft + container.scrollLeft;
+    const bottom =
+      rect.bottom - frame.top - container.clientTop + container.scrollTop;
+    Object.assign(this.layer.style, {
+      width: `${right}px`,
+      height: `${bottom}px`,
+    });
+  }
+
   renderDiagram(target, look, initial) {
     if (!this.halo) return;
+    this.sizeLayer();
     this.halo.className = `step-halo step-${look}`;
     this.halo.classList.toggle("step-halo-hidden", !target);
     if (!target) return;
@@ -506,8 +529,8 @@ export default class extends Controller {
     const wing = (sign) =>
       `${end.x - tip * Math.cos(angle + sign * spread)},${end.y - tip * Math.sin(angle + sign * spread)}`;
 
-    this.arrow.style.width = `${container.scrollWidth}px`;
-    this.arrow.style.height = `${container.scrollHeight}px`;
+    this.arrow.style.width = this.layer.style.width;
+    this.arrow.style.height = this.layer.style.height;
     this.arrowLine.setAttribute(
       "d",
       `M${start.x},${start.y} Q${midX},${midY} ${end.x},${end.y}`,

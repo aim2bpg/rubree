@@ -19,7 +19,7 @@ export default class extends Controller {
     }
     // The box a match step lights is not part of the diagram.
     const source = this.sourceTarget.cloneNode(true);
-    for (const halo of source.querySelectorAll(".step-halo")) halo.remove();
+    for (const layer of source.querySelectorAll(".step-layer")) layer.remove();
     for (const g of source.querySelectorAll(".step-passed"))
       g.classList.remove("step-passed");
     const svgHtml = source.innerHTML;
