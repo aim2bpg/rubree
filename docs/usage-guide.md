@@ -179,7 +179,7 @@ frame in the diagram, the highlighted part of the pattern and the marked charact
 string always agree. See [Match steps](match-steps.md) for how it works and where it stops.
 
 - The buttons, the slider and the arrow keys move a step at a time; the play button replays at
-  0.5×, 1×, 2× or 4×
+  0.5×, 1×, 2× or 4×. The diagram stays bare until one of them is used
 - The frame in the diagram says what the step is: **Try**, **OK**, **Fail**, **Back** (a choice is
   given up because what follows failed) or **Match**, and **Done** when the search is over. On a
   **Back**, a dashed frame shows where the match goes back to

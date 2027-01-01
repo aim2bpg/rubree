@@ -46,6 +46,10 @@ the number of matches, `No match`, or `Stopped`), which the UI adds after the tr
 draws. The step's span picks the smallest box that holds it. The frame is one element that glides
 from box to box; the boxes a character was taken with are tinted until it is given back.
 
+The frame is not drawn until the replay is used (a button, the slider, an arrow key or play), and
+not again after the pattern is changed, so the diagram can be read as a diagram. The replay is only
+noticed from its controls below the diagram.
+
 ### Limits
 
 - **Unsupported syntax** is not approximated: lookbehind, `\G`, `\K`, `\R`, `\X`, conditionals,
