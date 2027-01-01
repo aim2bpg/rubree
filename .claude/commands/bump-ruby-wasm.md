@@ -34,14 +34,7 @@ Example: `/bump-ruby-wasm 4.0.6`
    If `.wasi-vfs-version` changed, check whether wasi-vfs's `rust-toolchain.toml` now requires a
    different Rust version, and update `.rust-version` to match.
 
-5. **Update `lib/tasks/wasmify_patches.rake`**
-   - Line comment `# 1. Source URL override — use latest Ruby patch versions (X.Y.Z)` → update version
-   - `sources["4.0"][:src][:url]` → update tarball URL to `https://cache.ruby-lang.org/pub/ruby/4.0/ruby-<new-version>.tar.gz`
-
-6. **Update `docs/wasm-build-notes.md`**
-   In Issue 3's Fix description, update the Ruby version reference to `<new-version>`.
-
-7. **Run and verify the local WASM build**
+5. **Run and verify the local WASM build**
 
    ```
    bin/rails wasmify:build   # must succeed without errors
@@ -49,16 +42,23 @@ Example: `/bump-ruby-wasm 4.0.6`
    cd pwa && npm run dev     # open the local URL and confirm the app works in the browser
    ```
 
-8. **Commit**
+   The Ruby source of the WASM build comes from `ruby_wasm` (and `wasmify-rails`), not from
+   `.ruby-version`. Check that the page footer shows `<new-version>`. If it shows an older patch
+   version, `ruby_wasm` has not caught up: add an override of `build_config_aliases` in a rake file
+   under `lib/tasks/` that sets the source URL to
+   `https://cache.ruby-lang.org/pub/ruby/<X.Y>/ruby-<new-version>.tar.gz`, and list the file in
+   the cache keys of `deploy.yml`.
+
+6. **Commit**
 
    ```
-   git add .ruby-version .wasi-vfs-version .rust-version lib/tasks/wasmify_patches.rake docs/wasm-build-notes.md
+   git add .ruby-version .wasi-vfs-version .rust-version
    git commit -m "⬆️ Ruby <new-version>"
    ```
 
    (Only `git add` the dotfiles you actually changed.)
 
-9. **Push and open PR**
+7. **Push and open PR**
 
    ```
    git push -u origin chore/bump-ruby-<new-version>

@@ -44,8 +44,7 @@ The WASM build uses **two-tier cache keys** scoped to the `:wasm` bundle group, 
 - **`all` fingerprint** (compiled ruby.wasm module cache): every `:wasm`-group gem, because the
   whole bundle is embedded into ruby.wasm (`require "/bundle/setup"`). A pure-Ruby gem bump
   rotates only this key — the module is rebuilt but the compiled tarball is reused.
-- Both keys also hash `.ruby-version`, `config/wasmify.yml`, `ruby_wasm_patches/**`, and
-  `lib/tasks/wasmify_patches.rake`, since those change build output too.
+- Both keys also hash `.ruby-version` and `config/wasmify.yml`, since those change build output too.
 
 Hashing the whole `Gemfile.lock` instead would invalidate both caches on every Dependabot bump —
 including dev/test gems that never reach the WASM build — costing 12+ min per deploy. Hashing
@@ -71,7 +70,7 @@ $ echo "4.0.6" > .ruby-version   # one edit propagates everywhere
 
 ```yaml
 # ✅ WASM cache keys use the wasm-group fingerprints + build-input files (deploy.yml)
-key: ...-${{ hashFiles('.ruby-version', 'config/wasmify.yml', 'ruby_wasm_patches/**', 'lib/tasks/wasmify_patches.rake') }}-${{ steps.wasm-fingerprint.outputs.exts }}-ruby-wasm
+key: ...-${{ hashFiles('.ruby-version', 'config/wasmify.yml') }}-${{ steps.wasm-fingerprint.outputs.exts }}-ruby-wasm
 
 # ❌ hash the whole Gemfile.lock — every Dependabot bump (rubocop, rspec, sqlite3…)
 #    busts both caches and triggers a 12+ min cross-compile that changes nothing
