@@ -181,8 +181,10 @@ string always agree. See [Match steps](match-steps.md) for how it works and wher
 - The buttons, the slider and the arrow keys move a step at a time; the play button replays at
   0.5×, 1×, 2× or 4×
 - The frame in the diagram says what the step is: **Try**, **OK**, **Fail**, **Back** (a choice is
-  given up because what follows failed) or **Match**, and **Done** when the search is over. On a **Back**, a dashed frame shows where
-  the match goes back to
+  given up because what follows failed) or **Match**, and **Done** when the search is over. On a
+  **Back**, a dashed frame shows where the match goes back to
+- The boxes the attempt has taken a character with are tinted until it gives them back, so the way
+  through the pattern so far stays visible
 - The left bar of the diagram lights when an attempt starts, and the right bar when a match ends and
   when the search is done, which marks every match together and counts them
 - Every match is replayed, the way `scan` finds them. The ones already found stay marked
@@ -279,7 +281,7 @@ Examples about tabs or control characters write them as `\t` or `\x01` and check
 The **ReDoS** tab next to the diagram checks the pattern for ReDoS (Regular Expression Denial of
 Service). The check runs in your browser with
 [recheck](https://makenowjust-labs.github.io/recheck/), which is downloaded the first time you
-open the tab (about 1 MB). While the tab is open, the pattern is checked again when you pause
+open the tab (about 1 MB compressed). While the tab is open, the pattern is checked again when you pause
 typing.
 
 ### Reading the result

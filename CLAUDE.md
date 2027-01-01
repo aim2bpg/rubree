@@ -148,7 +148,7 @@ is high.
 | Runtime         | Ruby 4.x (see `.ruby-version`)                                                               |
 | Framework       | Ruby on Rails 8.x                                                                            |
 | WASM            | ruby_wasm + wasmify-rails (PWA target)                                                       |
-| Frontend        | Vite + Stimulus + Turbo                                                                      |
+| Frontend        | esbuild (jsbundling-rails) + Stimulus + Turbo + Tailwind; Vite only for the PWA in `pwa/`    |
 | CI/CD           | GitHub Actions                                                                               |
 | Dev Environment | DevContainer (`.devcontainer/devcontainer.json`)                                             |
 | GitHub CLI      | `gh` installed; prefer over `WebFetch` for GitHub ops — see `docs/development.md#github-cli` |
@@ -235,7 +235,7 @@ Don't change them without understanding the rationale:
 - **SVG railroad diagram zoom**: modal display (the diagram image itself is the modal trigger). A
   new-tab / data-URI approach was evaluated and rejected — the modal is sufficient for full-view
   and matches the user expectation of clicking an image to enlarge it.
-- **Terms of service**: shown on first launch only. The START button opens a ToS modal; the user
+- **Terms of service**: shown on first launch only. The **Get started** button opens a ToS modal; the user
   must agree before the WASM runtime boots. A simple AI-generated ToS — not a full legal document
   — is enough to provide a baseline of protection.
 - **Initial launch screen**: replaced the original "Launch" button with a user-friendly boot
@@ -265,6 +265,7 @@ Don't change them without understanding the rationale:
 | `/bump-rails <version>`     | Rails version upgrade — bundle update, railsdiff review, WASM verification          |
 | `/create-pr`                | Draft and open a PR via `gh pr create` using the project PR template                |
 | `/verify-wasm`              | Build WASM artefacts and verify the golden path headlessly via Playwright MCP       |
+| `/screenshot-guide`         | Regenerate the usage-guide GIFs and the README demo from the WASM build             |
 
 ### Built-in skills (always available)
 

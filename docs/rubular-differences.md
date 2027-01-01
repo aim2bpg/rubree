@@ -41,6 +41,7 @@ blank. Rubree shows which one happened:
 - **Interpret \n, \t, etc.**: a checkbox for the test string. It is off by
   default, so the text is used as you type it, the same as in Rubular.
 - **Railroad diagram** of your pattern
+- **Match steps**: a step-by-step replay of the match, with its backtracking, under the diagram
 - **Ruby code** snippet for your pattern
 - **ReDoS check**: runs
   [recheck](https://makenowjust-labs.github.io/recheck/) in your browser, then
