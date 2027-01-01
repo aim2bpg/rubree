@@ -51,6 +51,28 @@ RSpec.describe "Match steps" do
     expect(page).to have_no_css('.step-halo:not(.step-halo-hidden)')
   end
 
+  it 'offers the playback speeds in a select that starts at 1×' do
+    select = find('select[data-match-steps-target="speed"]')
+
+    expect(select.all('option').map(&:text)).to eq(%w[0.5× 1× 2× 4×])
+    expect(select.value).to eq('1')
+  end
+
+  it 'plays faster when a faster speed is selected, and keeps the arrow keys for the select' do
+    find('select[data-match-steps-target="speed"]').select('4×')
+    find('[data-match-steps-target="speed"]').send_keys(:right)
+
+    # The arrow key belongs to the select: it must not have moved the replay.
+    expect(steps_counter).to start_with('1 /')
+
+    find('[data-match-steps-target="play"]').click
+    expect(page).to have_css('[data-match-steps-target="counter"]', text: %r{\A(?!1 /)})
+    # The frame glides for 80% of the step, so the step time is what the select chose.
+    ms = page.evaluate_script("parseInt(document.querySelector('[data-controller~=\"match-steps\"]').style.getPropertyValue('--step-ms'))")
+    find('[data-match-steps-target="play"]').click
+    expect(ms).to be < 100
+  end
+
   it 'moves a step at a time and marks the part of the pattern that takes it' do
     find('[data-match-steps-target="next"]').click
     find('[data-match-steps-target="next"]').click

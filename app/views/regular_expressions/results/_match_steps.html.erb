@@ -39,7 +39,12 @@
         <button type="button" class="<%= button_class %>" data-match-steps-target="last" data-action="click->match-steps#last" aria-label="<%= t("regular_expressions.match_steps.last") %>" title="<%= t("regular_expressions.match_steps.last") %>">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M18 5v14M5 5l9 7-9 7z" /></svg>
         </button>
-        <button type="button" class="<%= button_class %> !w-auto px-2 text-xs font-mono ml-1" data-match-steps-target="speed" data-action="click->match-steps#cycleSpeed" aria-label="<%= t("regular_expressions.match_steps.speed") %>" title="<%= t("regular_expressions.match_steps.speed") %>">1×</button>
+        <%# The values are the positions in SPEEDS of match_steps_controller.js. %>
+        <select class="h-7 ml-1 px-1 rounded border border-gray-700 bg-transparent text-xs font-mono text-gray-400 hover:text-white hover:border-gray-500 transition cursor-pointer" data-match-steps-target="speed" data-action="change->match-steps#setSpeed" autocomplete="off" aria-label="<%= t("regular_expressions.match_steps.speed") %>" title="<%= t("regular_expressions.match_steps.speed") %>">
+          <% [["0.5×", 0], ["1×", 1], ["2×", 2], ["4×", 3]].each do |label, value| %>
+            <option value="<%= value %>" class="bg-gray-900"<%= " selected" if value == 1 %>><%= label %></option>
+          <% end %>
+        </select>
         <input type="range" min="0" value="0" step="1" autocomplete="off" data-match-steps-target="seek" data-action="input->match-steps#seek" aria-label="<%= t("regular_expressions.match_steps.position") %>" class="flex-1 min-w-0 ml-2 h-1 accent-blue-400 cursor-pointer">
       </div>
 

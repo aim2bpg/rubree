@@ -178,8 +178,9 @@ steps come from a backtracking matcher that walks the same parsed pattern as the
 frame in the diagram, the highlighted part of the pattern and the marked characters of the test
 string always agree. See [Match steps](match-steps.md) for how it works and where it stops.
 
-- The buttons, the slider and the arrow keys move a step at a time; the play button replays at
-  0.5×, 1×, 2× or 4×. The diagram stays bare until one of them is used
+- The buttons, the slider and the arrow keys move a step at a time; the play button replays at the
+  speed chosen in the select beside it (0.5×, 1×, 2× or 4×). The diagram stays bare until a button, the
+  slider, a key or play is used
 - The frame in the diagram says what the step is: **Try**, **OK**, **Fail**, **Back** (a choice is
   given up because what follows failed) or **Match**, and **Done** when the search is over. On a
   **Back**, a dashed frame shows where the match goes back to
