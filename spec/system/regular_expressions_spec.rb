@@ -657,6 +657,23 @@ RSpec.describe "RegularExpressionFlow" do
       find_by_id('redos-tab').click
     end
 
+    it "keeps the empty message level with the diagram's when the tab changes" do
+      middle = <<~JS
+        (() => {
+          const text = [...document.querySelectorAll('#diagram-panel p, #redos-panel p')].find((p) => p.offsetParent !== null);
+          const box = text.getBoundingClientRect();
+          // In the page, not in the window: clicking the tab may scroll it, depending on the driver.
+          return box.top + window.scrollY + box.height / 2;
+        })()
+      JS
+      expect(page).to have_text('Railroad diagram will appear here.')
+      in_diagram = page.evaluate_script(middle)
+      find_by_id('redos-tab').click
+      expect(page).to have_text('Enter a pattern to check it.')
+
+      expect(page.evaluate_script(middle)).to eq(in_diagram)
+    end
+
     it "shows the verdict, the attack string and how long this Ruby takes" do
       check '^(a|a)*$'
 

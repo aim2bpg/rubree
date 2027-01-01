@@ -75,7 +75,8 @@
     <% end %>
     </div>
 
-    <div role="tabpanel" id="redos-panel" aria-labelledby="redos-tab" data-recheck-target="panel" data-name="redos" class="hidden flex flex-col flex-1">
+    <%# space-y-2 of the box gives every panel but the last a bottom margin; this one is last, so it takes the same, or its text sits lower than the diagram's. %>
+    <div role="tabpanel" id="redos-panel" aria-labelledby="redos-tab" data-recheck-target="panel" data-name="redos" class="hidden flex flex-col flex-1 mb-2">
       <%= render "regular_expressions/results/redos" %>
     </div>
   </div>
