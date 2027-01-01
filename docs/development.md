@@ -216,7 +216,7 @@ Rubree has two distinct test layers that cover different environments.
 | **Ruby runtime**    | Native process                          | WASM inside the browser                                       |
 | **What it covers**  | Models, controllers, views, Stimulus JS | Regexp::Parser feature coverage, railroad diagrams, UI states |
 | **WASM involved?**  | No                                      | Yes — production-equivalent environment                       |
-| **Speed**           | Fast (seconds)                          | Slow (~30 s WASM boot per session)                            |
+| **Speed**           | About 2 minutes for the whole suite     | Slow (~30 s WASM boot per session)                            |
 | **In CI?**          | ✅ `ci.yml` (every PR)                  | 🔲 Planned: `deploy.yml` post-pack, pre-Pages                 |
 | **Local execution** | `bin/rspec`                             | Manual / Claude-suggested / Claude-delegated                  |
 
@@ -232,7 +232,7 @@ bin/rspec   # default: headless Playwright/Chromium
 | ------------------------------------------- | ----------------------------------------------------- |
 | Ruby logic, controllers, views, Stimulus JS | Playwright drives a **Rails dev server** on port 3000 |
 | WASM is **not** involved                    | Ruby executes natively as a normal Rails process      |
-| Fast (seconds)                              | No WASM build required                                |
+| About 2 minutes for the whole suite         | No WASM build required                                |
 
 Override the driver with `DRIVER=<name>`:
 
@@ -285,8 +285,8 @@ For a focused golden-path check, use `/verify-wasm` instead.
 
 |                | Cache warm        | Cache cold       |
 | -------------- | ----------------- | ---------------- |
-| Current deploy | ~3–4 min          | ~18 min          |
-| After Layer 2  | ~5–6 min (+2 min) | ~23 min (+5 min) |
+| Current deploy | ~2–3 min          | ~15 min          |
+| After Layer 2  | ~4–5 min (+2 min) | ~20 min (+5 min) |
 
 Cold builds are dominated by `wasmify:build` (~15 min), so Layer 2 is not the bottleneck.
 The +2 min warm cost covers: root `npm install`, Playwright Chromium, Vite dev server start,
@@ -342,7 +342,7 @@ Without them the WASM runtime silently fails to boot — do not remove them.
 
 Open **http://localhost:5173** in Chrome or Edge (not Safari or Firefox — see README).
 
-1. Accept the Terms of Service modal
+1. Click **Get started**, then accept the Terms of Service modal (**Agree and Start**)
 2. Wait for the WASM boot progress bar to complete
 3. Verify: regex match highlighting, railroad diagram, substitution, Ruby code snippet, permalink
 
@@ -364,13 +364,13 @@ sequenceDiagram
 
   User->>Browser: open http://localhost:5173
   Browser->>boot.js: load & execute
-  boot.js->>User: enable Start button
+  boot.js->>User: enable Get started button
   note over boot.js: Safari/Firefox detected →<br/>show warning banner, stop here
 
-  User->>boot.js: click Start
+  User->>boot.js: click Get started
   boot.js->>TOS: dispatch rubree:show-tos
   TOS->>User: show Terms of Service modal
-  User->>TOS: click Agree
+  User->>TOS: click Agree and Start
   TOS->>boot.js: dispatch rubree:tos-agreed
 
   boot.js->>Browser: show starting overlay (progress bar)
@@ -381,7 +381,7 @@ sequenceDiagram
   boot.js->>SW: postMessage {type: start-rails} + MessagePort
   SW->>SW: initDB() via @sqlite.org/sqlite-wasm
   SW->>VM: initRailsVM("./app.wasm")
-  note over SW,VM: loads app.wasm (tens of MB)<br/>stale-while-revalidate on 2nd visit
+  note over SW,VM: loads app.wasm (about 100 MB)<br/>stale-while-revalidate on 2nd visit
   VM-->>SW: progress callbacks
   SW-->>boot.js: message {type: progress}
   boot.js-->>User: update progress bar (1 s ticks, ≤10 s)

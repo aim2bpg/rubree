@@ -51,9 +51,9 @@ Each one is shown with an animation in the [usage guide](docs/usage-guide.md).
 
 ### ⚙️ Backend
 
-- [Ruby](https://www.ruby-lang.org/de/) 4.1
-  > Ruby 4.1 WASM builds require source patches and runtime workarounds.
-  > See [WASM Build Notes](docs/wasm-build-notes.md) for details.
+- [Ruby](https://www.ruby-lang.org/en/) 4.1
+  > There is no `ruby_wasm` platform gem for Ruby 4.1 yet, so the WASM build compiles it from source
+  > (it needs a Rust toolchain). See [WASM Build Notes](docs/wasm-build-notes.md) for details.
 - [Ruby on Rails](https://rubyonrails.org/) 8.1
 - [Regexp::Parser](https://github.com/ammar/regexp_parser/) a regular expression parser library for Ruby
 
@@ -62,6 +62,7 @@ Each one is shown with an animation in the [usage guide](docs/usage-guide.md).
 - [Hotwire](https://hotwired.dev/) for building the frontend without using much JavaScript by sending HTML instead of JSON over the wire
 - [TailwindCSS](https://tailwindcss.com/) to not have to write CSS at all
 - [RailroadDiagrams](https://github.com/ydah/railroad_diagrams) a tiny Ruby+SVG library for drawing railroad syntax diagrams like JSON.org
+- [recheck](https://makenowjust-labs.github.io/recheck/) a ReDoS checker for regular expressions, run in a Web Worker in the browser
 
 ### 🛠️ Development
 
