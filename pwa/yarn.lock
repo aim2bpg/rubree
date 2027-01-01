@@ -7,6 +7,11 @@
   resolved "https://registry.yarnpkg.com/@bjorn3/browser_wasi_shim/-/browser_wasi_shim-0.3.0.tgz#8aa310eed2298bab435bd1f73ab100fbc3f018da"
   integrity sha512-FlRBYttPRLcWORzBe6g8nmYTafBkOEFeOqMYM4tAHJzFsQy4+xJA94z85a9BCs8S+Uzfh9LrkpII7DXr2iUVFg==
 
+"@bjorn3/browser_wasi_shim@^0.4.2":
+  version "0.4.2"
+  resolved "https://registry.yarnpkg.com/@bjorn3/browser_wasi_shim/-/browser_wasi_shim-0.4.2.tgz#7419f414ec01521653f1863b737d1f03e3e94725"
+  integrity sha512-/iHkCVUG3VbcbmEHn5iIUpIrh7a7WPiwZ3sHy4HZKZzBdSadwdddYDZAII2zBvQYV0Lfi8naZngPCN7WPHI/hA==
+
 "@oxc-project/types@0.164.0", "@oxc-project/types@=0.164.0":
   version "0.164.0"
   resolved "https://registry.yarnpkg.com/@oxc-project/types/-/types-0.164.0.tgz#68fc5fa09205eb50722dbd36c43858459f24110a"
@@ -100,11 +105,11 @@
   integrity sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw==
 
 "@ruby/wasm-wasi@>= 2.6.0":
-  version "2.8.1"
-  resolved "https://registry.yarnpkg.com/@ruby/wasm-wasi/-/wasm-wasi-2.8.1.tgz#d74c809d75068cb73d226e7136232f945325eb21"
-  integrity sha512-xtisFn9V2U45nE2goni9UAd8LERHAzwFEsQk3+mG6+hXf4imYfDRRXnBqX6jERR0rysCH15IDzEkxjMQmIZ3qA==
+  version "2.11.3"
+  resolved "https://registry.yarnpkg.com/@ruby/wasm-wasi/-/wasm-wasi-2.11.3.tgz#5e0ec5f0357c26a676cf6676c90d5c48dd714804"
+  integrity sha512-zKNSlpiBWEqzNcOK2xz/Oeoo1/N8QBLMx6rv2pnlxIgUlXEZg5QVHy3B3itr9YU3s9KU6Tl5hY6vEigKLhLrfw==
   dependencies:
-    "@bjorn3/browser_wasi_shim" "^0.3.0"
+    "@bjorn3/browser_wasi_shim" "^0.4.2"
     tslib "^2.8.1"
 
 "@sqlite.org/sqlite-wasm@3.46.1-build5":
@@ -256,9 +261,9 @@ rolldown@~1.6.0:
     "@rolldown/binding-win32-x64-msvc" "1.6.0"
 
 set-cookie-parser@^2.7.0:
-  version "2.7.2"
-  resolved "https://registry.yarnpkg.com/set-cookie-parser/-/set-cookie-parser-2.7.2.tgz#ccd08673a9ae5d2e44ea2a2de25089e67c7edf68"
-  integrity sha512-oeM1lpU/UvhTxw+g3cIfxXHyJRc/uidd3yK1P242gzHds0udQBYzs3y8j4gCCW+ZJ7ad0yctld8RYO+bdurlvw==
+  version "2.7.3"
+  resolved "https://registry.yarnpkg.com/set-cookie-parser/-/set-cookie-parser-2.7.3.tgz#ded8e573414ceb6f5752f610dc9751f4eda0295d"
+  integrity sha512-irZHtTqurLna57KQG/s+fzOwv/J6XSH4cs8M/vsrY3uCaQ3S6+QJguAH0WdN47SXlk82voMZ4naWMQf8fdEoIg==
 
 source-map-js@^1.3.0:
   version "1.3.0"
@@ -274,9 +279,9 @@ tinyglobby@^0.2.17:
     picomatch "^4.0.4"
 
 tslib@^2.8.1:
-  version "2.8.1"
-  resolved "https://registry.yarnpkg.com/tslib/-/tslib-2.8.1.tgz#612efe4ed235d567e8aba5f2a5fab70280ade83f"
-  integrity sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==
+  version "2.9.1"
+  resolved "https://registry.yarnpkg.com/tslib/-/tslib-2.9.1.tgz#8986213ba2f17f38ba39a7c43d0e565a9134ff5f"
+  integrity sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==
 
 vite@^8.4.6:
   version "8.4.6"
@@ -293,9 +298,9 @@ vite@^8.4.6:
     napi-windows-process-start-time "^0.1.0"
 
 wasmify-rails@^0.2.3:
-  version "0.2.3"
-  resolved "https://registry.yarnpkg.com/wasmify-rails/-/wasmify-rails-0.2.3.tgz#f5eacb52f81cc4a36c0150537e7b4ede0e430d3a"
-  integrity sha512-5rkLiUSz9lP9fon0xhDU5T7XrQa8cxiaZBBMsBL0dfVhTRUIf6MW3VMAqpMUEkGzP151M62C2O45+D3aDlXHeA==
+  version "0.2.4"
+  resolved "https://registry.yarnpkg.com/wasmify-rails/-/wasmify-rails-0.2.4.tgz#618a35740102505a045ed94052983d717c2256c5"
+  integrity sha512-YPBrNvdIrSUJhCdUa271FdWY1cf8U22zcX+qGmuUJEiyr0p022UUWu1ewcvtDZDF3iPgAz5iSsl26sOuSmXz6w==
   dependencies:
     "@bjorn3/browser_wasi_shim" "^0.3.0"
     "@ruby/wasm-wasi" ">= 2.6.0"
