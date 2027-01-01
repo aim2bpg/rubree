@@ -31,12 +31,12 @@ const BASE_MS = {
 // squeezed by this: 0.5× is always twice the natural pace.
 const BUDGET_MS = 40000;
 const MIN_MS = 70;
-// What the speed button cycles through: a factor on the time of a step, and what it says.
+// What the speed select offers, in the order of its options: a factor on the time of a step.
 const SPEEDS = [
-  { factor: 2, label: "0.5×" },
-  { factor: 1, label: "1×" },
-  { factor: 0.5, label: "2×" },
-  { factor: 0.25, label: "4×" },
+  { factor: 2 },
+  { factor: 1 },
+  { factor: 0.5 },
+  { factor: 0.25 },
 ];
 const SVG_NS = "http://www.w3.org/2000/svg";
 const ICONS = {
@@ -247,10 +247,9 @@ export default class extends Controller {
     this.setPlayLabel(this.messages.play);
   }
 
-  // Slower, normal, faster. Changing it while playing takes effect from the next step.
-  cycleSpeed() {
-    this.speed = (this.speed + 1) % SPEEDS.length;
-    this.speedTarget.textContent = SPEEDS[this.speed].label;
+  // Changing it while playing takes effect from the next step.
+  setSpeed() {
+    this.speed = Number(this.speedTarget.value);
   }
 
   setPlayLabel(text) {
@@ -261,6 +260,7 @@ export default class extends Controller {
   key(event) {
     if (
       event.target === this.seekTarget ||
+      event.target === this.speedTarget ||
       event.altKey ||
       event.ctrlKey ||
       event.metaKey
