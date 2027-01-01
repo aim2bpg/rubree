@@ -11,10 +11,44 @@ RSpec.describe "Match steps" do
     fill_in 'regular_expression[test_string]', with: 'abc'
   end
 
-  it 'starts at the first step, with the left bar of the diagram lit' do
+  it 'starts at the first step and leaves the diagram bare until the replay is used' do
+    expect(page).to have_css('[data-match-steps-target="counter"]', text: %r{\A1 / \d+\z})
+    expect(page).to have_css('[data-match-steps-target="string"] .step-cursor', text: 'a')
+    expect(page).to have_css('.step-halo.step-halo-hidden', visible: :all)
+    expect(page).to have_no_css('.step-halo:not(.step-halo-hidden)')
+  end
+
+  it 'lights the left bar of the diagram once a step is taken back to the first' do
+    find('[data-match-steps-target="next"]').click
+    find('[data-match-steps-target="first"]').click
+
     expect(page).to have_css('[data-match-steps-target="counter"]', text: %r{\A1 / \d+\z})
     expect(page).to have_css('.step-halo.step-try:not(.step-halo-hidden)')
-    expect(page).to have_css('[data-match-steps-target="string"] .step-cursor', text: 'a')
+  end
+
+  it 'shows the frame when the replay is played' do
+    find('[data-match-steps-target="play"]').click
+
+    expect(page).to have_css('.step-halo:not(.step-halo-hidden)')
+    find('[data-match-steps-target="play"]').click
+  end
+
+  it 'shows the frame when the first move is made with an arrow key' do
+    # send_keys focuses the button without clicking it, so nothing has been used before the key.
+    find('[data-match-steps-target="play"]').send_keys(:right)
+
+    expect(page).to have_css('[data-match-steps-target="counter"]', text: %r{\A2 / \d+\z})
+    expect(page).to have_css('.step-halo:not(.step-halo-hidden)')
+  end
+
+  it 'leaves the diagram bare again when the pattern changes' do
+    find('[data-match-steps-target="next"]').click
+    expect(page).to have_css('.step-halo:not(.step-halo-hidden)')
+
+    fill_in 'regular_expression[regular_expression]', with: '(a|ab)d'
+
+    expect(page).to have_css('[data-match-steps-target="counter"]', text: %r{\A1 / \d+\z})
+    expect(page).to have_no_css('.step-halo:not(.step-halo-hidden)')
   end
 
   it 'moves a step at a time and marks the part of the pattern that takes it' do

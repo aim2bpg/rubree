@@ -100,6 +100,9 @@ export default class extends Controller {
     this.timer = null;
     this.speed = 1;
     this.halo = null;
+    // Until the replay is used, the diagram is left as it is: a frame and a tag over it would only be
+    // in the way of those who came for the diagram.
+    this.idle = true;
     if (!this.hasPanelTarget) return;
 
     // The panel carries the trace and the texts as JSON, since it is rendered apart from the diagram.
@@ -191,6 +194,7 @@ export default class extends Controller {
   }
 
   go(index) {
+    this.idle = false;
     this.stop();
     this.move(index);
   }
@@ -202,6 +206,7 @@ export default class extends Controller {
 
   toggle() {
     if (this.timer) return this.stop();
+    this.idle = false;
     if (this.index >= this.steps.length - 1) this.index = 0;
     this.playIconTarget.classList.add("hidden");
     this.pauseIconTarget.classList.remove("hidden");
@@ -439,8 +444,8 @@ export default class extends Controller {
     if (!this.halo) return;
     this.sizeLayer();
     this.halo.className = `step-halo step-${look}`;
-    this.halo.classList.toggle("step-halo-hidden", !target);
-    if (!target) return;
+    this.halo.classList.toggle("step-halo-hidden", !target || this.idle);
+    if (!target || this.idle) return;
 
     const container = this.diagramTarget;
     const rect = target.getBoundingClientRect();
