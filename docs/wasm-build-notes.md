@@ -5,17 +5,17 @@ This document records the issues encountered and workarounds applied when buildi
 ## Table of Contents
 
 - [Ruby 3.4 Issues](#ruby-34-issues)
-  - [1. Prism parser crashes in WASM](#1-prism-parser-crashes-in-wasm)
-  - [2. RubyGems deprecate.rb block passing failure](#2-rubygems-deprecaterb-block-passing-failure)
+  - [1. Prism parser crashes in WASM](#1-prism-parser-crashes-in-wasm-closed)
+  - [2. RubyGems deprecate.rb block passing failure](#2-rubygems-deprecaterb-block-passing-failure-closed)
   - [3. wasmify-rails source URL override broken](#3-wasmify-rails-source-url-override-broken)
   - [4. bigdecimal in exclude_gems causes LoadError](#4-bigdecimal-in-exclude_gems-causes-loaderror)
 - [Ruby 4.0 Additional Issues](#ruby-40-additional-issues)
   - [5. Gem::Deprecate not loaded in WASM runtime](#5-gemdeprecate-not-loaded-in-wasm-runtime)
-  - [6. ruby_wasm platform gem incompatible with Ruby 4.0](#6-ruby_wasm-platform-gem-incompatible-with-ruby-40)
+  - [6. ruby_wasm platform gem incompatible with Ruby 4.0](#6-ruby_wasm-platform-gem-incompatible-with-ruby-40-closed)
 - [Host Environment Issues](#host-environment-issues)
   - [7. WASM build fails on arm64 Linux hosts](#7-wasm-build-fails-on-arm64-linux-hosts)
 - [Ruby 4.1 Additional Issues](#ruby-41-additional-issues)
-  - [8. ruby_wasm source install fails on Ruby 4.1](#8-ruby_wasm-source-install-fails-on-ruby-41)
+  - [8. ruby_wasm source install fails on Ruby 4.1](#8-ruby_wasm-source-install-fails-on-ruby-41-fixed-in-2111)
 - [Patches and Workarounds Summary](#patches-and-workarounds-summary)
 - [Upstream References](#upstream-references)
 
