@@ -662,7 +662,8 @@ RSpec.describe "RegularExpressionFlow" do
         (() => {
           const text = [...document.querySelectorAll('#diagram-panel p, #redos-panel p')].find((p) => p.offsetParent !== null);
           const box = text.getBoundingClientRect();
-          return box.top + box.height / 2;
+          // In the page, not in the window: clicking the tab may scroll it, depending on the driver.
+          return box.top + window.scrollY + box.height / 2;
         })()
       JS
       expect(page).to have_text('Railroad diagram will appear here.')
