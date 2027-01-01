@@ -40,7 +40,7 @@ These issues were first discovered during Ruby 3.4.8 WASM support (PR [#527](htt
 - **Symptom**: WASM build silently uses wrong Ruby source tarball
 - **Root cause**: `ruby_wasm` 2.9.0 renamed `build_source_aliases` to `build_config_aliases`, so wasmify-rails 0.4.1's monkey-patch was silently ignored
 - **Fix**: [palkan/wasmify-rails#11](https://github.com/palkan/wasmify-rails/pull/11) (merged April 2026) makes the gem override `build_config_aliases` as well, and wasmify-rails 0.5.0 has it. Until then `lib/tasks/wasmify_patches.rake` overrode it to set the source URL of Ruby 4.0.10.
-- **Left over**: the rake file still overrides the Ruby 4.0 source URL only, which Ruby 4.1 does not use. It has not been removed yet, and removing it has not been checked with a WASM build.
+- **Removed**: `lib/tasks/wasmify_patches.rake` overrode only the Ruby 4.0 source URL, which Ruby 4.1 does not use. A clean WASM build (`tmp/wasmify/` and `pwa/public/app.wasm` deleted first) without the file boots and runs Ruby 4.1.0.
 
 ### 4. bigdecimal in exclude_gems causes LoadError
 
@@ -59,7 +59,7 @@ These issues appeared when upgrading from Ruby 3.4 to 4.0 (PRs [#528](https://gi
 
 - **Symptom**: `uninitialized constant Gem::Deprecate (NameError)` at boot in WASM
 - **Root cause**: Ruby 4.0 pre-defines the `Gem` module at the C level, causing `require "rubygems"` to be skipped (it thinks RubyGems is already loaded). But `Gem::Deprecate` and other classes are not actually defined
-- **Fix**: [palkan/wasmify-rails#12](https://github.com/palkan/wasmify-rails/pull/12) (merged April 2026) adds `require "rubygems"` before `require "/bundle/setup"` in the gem's `shim.rb`, and wasmify-rails 0.5.0 has it. Until then `lib/tasks/wasmify_patches.rake` patched `shim.rb` the same way. That patch is skipped now, because `shim.rb` already contains the line.
+- **Fix**: [palkan/wasmify-rails#12](https://github.com/palkan/wasmify-rails/pull/12) (merged April 2026) adds `require "rubygems"` before `require "/bundle/setup"` in the gem's `shim.rb`, and wasmify-rails 0.5.0 has it. Until then `lib/tasks/wasmify_patches.rake` patched `shim.rb` the same way. The rake file is removed now, because `shim.rb` already contains the line.
 
 ### 6. ruby_wasm platform gem incompatible with Ruby 4.0 (Closed)
 
@@ -92,13 +92,17 @@ Temporary workarounds were required due to lack of Ruby 4.0 platform gem support
 
 ## Patches and Workarounds Summary
 
-| File                             | Purpose                                                                                                | Applies to                                                                                                                                              |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lib/tasks/wasmify_patches.rake` | Source URL override of Ruby 4.0 (`build_config_aliases`), and a `shim.rb` patch (`require "rubygems"`) | Ruby 4.0. wasmify-rails 0.5.0 has both fixes, so the file has no effect on Ruby 4.1 (see [3](#3-wasmify-rails-source-url-override-broken-fixed-in-050)) |
+There are no patches to the build left in the repository. What was needed for earlier Ruby versions
+is gone, and nothing replaces it for Ruby 4.1:
 
-The two patches to Ruby's own source (`fix-default-parser-parse-y.patch` for the Prism crash and
-`fix-deprecate-class-eval-block.patch` for `deprecate.rb`) are gone from the repository: neither problem
-occurs any more (see 1 and 2).
+| Was                                                               | Gone because                                                                                                                                                            |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fix-default-parser-parse-y.patch` (Prism crash)                  | The crash no longer happens (see [1](#1-prism-parser-crashes-in-wasm-closed))                                                                                           |
+| `fix-deprecate-class-eval-block.patch` (`deprecate.rb`)           | The error no longer happens (see [2](#2-rubygems-deprecaterb-block-passing-failure-closed))                                                                             |
+| `lib/tasks/wasmify_patches.rake` (Ruby 4.0 source URL, `shim.rb`) | wasmify-rails 0.5.0 has both fixes (see [3](#3-wasmify-rails-source-url-override-broken-fixed-in-050) and [5](#5-gemdeprecate-not-loaded-in-wasm-runtime-fixed-in-050)) |
+
+What Ruby 4.1 still needs is in [8](#8-ruby_wasm-source-install-fails-on-ruby-41-fixed-in-2111):
+a Rust toolchain, because there is no platform gem.
 
 ---
 
