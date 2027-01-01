@@ -50,9 +50,9 @@ Use the Playwright MCP tool to perform the following in order:
 **Boot:**
 
 1. Navigate to `http://localhost:5173`
-2. Wait for the "Start" button to appear
-3. Click "Start"
-4. Click "Agree" on the Terms of Service modal
+2. Wait for the "Get started" button to be enabled
+3. Click "Get started"
+4. Click "Agree and Start" on the Terms of Service modal
 5. Wait for the boot progress bar to disappear (up to 30 s)
 6. Confirm the main editor is visible
 
